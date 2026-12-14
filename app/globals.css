@@ -1,0 +1,137 @@
+:root {
+  color-scheme: light;
+  --color-paper: #fbf7ee;
+  --color-ink: #1f160c;
+  --color-muted: #6b5a3e;
+  --color-olive: #3f5424;
+  --color-gold: #d9a14e;
+  --font-body: "El Messiri", sans-serif;
+  --font-heading: "Aref Ruqaa", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+.page-shell {
+  min-height: 100vh;
+  padding: 28px 18px 40px;
+}
+
+.page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 480px);
+  margin: 0 auto;
+}
+
+.brand-logo {
+  align-self: center;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+  padding: 6px;
+}
+
+.page-title,
+.section-title,
+.closing-note {
+  font-family: var(--font-heading);
+}
+
+.page-title {
+  margin: 8px 0 0;
+  font-size: 34px;
+  text-align: center;
+}
+
+.timezone-note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.resource-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.section-title {
+  margin: 20px 0 4px;
+  color: var(--color-olive);
+  font-size: 27px;
+  text-align: center;
+}
+
+.resource-link {
+  display: flex;
+  min-height: 56px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 20px;
+  border: 1.5px solid var(--color-gold);
+  border-radius: 28px;
+  background: #fff;
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.resource-link:hover {
+  background: #f6ecd6;
+  color: var(--color-olive);
+}
+
+.resource-link:focus-visible {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 2px;
+}
+
+.resource-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.resource-description {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.local-time {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.closing-note {
+  margin: 24px 0 0;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--color-olive);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.9;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

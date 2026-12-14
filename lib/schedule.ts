@@ -1,0 +1,80 @@
+export interface Schedule {
+  day: number | null;
+  time: string;
+}
+
+interface DateParts {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+}
+
+const cairoFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Africa/Cairo",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "numeric",
+  minute: "numeric",
+  hourCycle: "h23",
+});
+
+function getCairoParts(date: Date): DateParts {
+  const parts = cairoFormatter.formatToParts(date);
+  const readPart = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+
+  return {
+    year: readPart("year"),
+    month: readPart("month"),
+    day: readPart("day"),
+    hour: readPart("hour"),
+    minute: readPart("minute"),
+  };
+}
+
+function getCairoOffset(timestamp: number): number {
+  const parts = getCairoParts(new Date(timestamp));
+  const localAsUtc = Date.UTC(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    parts.hour,
+    parts.minute,
+  );
+
+  return localAsUtc - Math.floor(timestamp / 60_000) * 60_000;
+}
+
+function getScheduledInstant(schedule: Schedule, now = new Date()): Date {
+  const cairoNow = getCairoParts(now);
+  const currentDay = new Date(
+    Date.UTC(cairoNow.year, cairoNow.month - 1, cairoNow.day),
+  ).getUTCDay();
+  const daysUntilEvent =
+    schedule.day === null ? 0 : (schedule.day - currentDay + 7) % 7;
+  const [hour, minute] = schedule.time.split(":").map(Number);
+  const eventAsUtc = Date.UTC(
+    cairoNow.year,
+    cairoNow.month - 1,
+    cairoNow.day + daysUntilEvent,
+    hour,
+    minute,
+  );
+  const firstEstimate = eventAsUtc - getCairoOffset(eventAsUtc);
+
+  return new Date(eventAsUtc - getCairoOffset(firstEstimate));
+}
+
+export function formatLocalTime(schedule: Schedule): string {
+  const event = getScheduledInstant(schedule);
+  const weekday = schedule.day !== null && event.getDay() !== schedule.day;
+
+  return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+    weekday: weekday ? "long" : undefined,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(event);
+}
