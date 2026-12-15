@@ -80,7 +80,7 @@ export interface Initiative {
   source?: string;
 }
 
-export const initiativesIntro = "أفكار حلوة طلعت من بناتنا، شاركي في اللي يناسبك 🌱";
+export const initiativesIntro = "أفكار حلوة طلعت من أصحابنا شاركي في اللي يناسبك 🌱";
 
 export const initiatives: Initiative[] = [
   {
@@ -93,6 +93,7 @@ export const initiatives: Initiative[] = [
       "أي واحدة تفتكر في أي وقت من النهار تبعت القلب الأبيض، وإحنا أول ما نشوفه نجدد نيتنا. وشعارنا:",
     ],
     verse: "﴿ قُلْ إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ ﴾",
+    source: "الأنعام : ١٦٢",
   },
   {
     id: "baqara",
@@ -108,7 +109,7 @@ export const initiatives: Initiative[] = [
     title: "✨ مبادرة تحدي اليوم",
     by: "من نانسي",
     paragraphs: ["كل يوم نانسي بتبعت لنا تحدي بسيط نعمله سوا، ونشجع بعض عليه 💪"],
-    verse: "«أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ»",
-    source: "متفق عليه",
+    verse: "﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ﴾",    
+    source: "المطففين : ٢٦",
   },
 ];
