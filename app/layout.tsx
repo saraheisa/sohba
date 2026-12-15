@@ -1,12 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource/aref-ruqaa/arabic-700.css";
 import "@fontsource/el-messiri/arabic-400.css";
 import "@fontsource/el-messiri/arabic-700.css";
 import "./globals.css";
+import "./view-transitions.css";
 
 const description =
   "روابط مجتمع صُحبة: مجالس التدبر والتجويد، ورد القرآن اليومي، دورات السيرة، ولينكات مفيدة في مكان واحد.";
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sohba.onrender.com"),

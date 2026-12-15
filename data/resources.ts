@@ -1,3 +1,4 @@
+import { getMajlis, majlisPath } from "@/data/majlis";
 import type { Schedule } from "@/lib/schedule";
 
 export interface Resource {
@@ -5,6 +6,7 @@ export interface Resource {
   href: string;
   description?: string;
   schedule?: Schedule;
+  archiveHref?: string;
 }
 
 export interface ResourceSection {
@@ -13,29 +15,32 @@ export interface ResourceSection {
   resources: Resource[];
 }
 
+function fromMajlis(slug: string): Resource {
+  const majlis = getMajlis(slug);
+  if (!majlis) throw new Error(`Missing majlis: ${slug}`);
+
+  return {
+    title: majlis.title,
+    description: majlis.theme,
+    href: majlis.joinHref,
+    schedule: majlis.schedule,
+    archiveHref: majlisPath(majlis.slug),
+  };
+}
+
 export const resourceSections: ResourceSection[] = [
   {
     id: "weekly-gatherings",
     title: "المجالس الأسبوعية",
     resources: [
-      {
-        title: "مجلس الاثنين",
-        description: "تفسير – تدبر – نقاش",
-        href: "https://meet.google.com/jrg-oaos-vtd",
-        schedule: { day: 1, time: "21:00" },
-      },
+      fromMajlis("monday"),
       {
         title: "حلقة الأربعاء",
         description: "تجويد – تصحيح تلاوة",
         href: "https://us05web.zoom.us/j/6964907339?pwd=D5Ion72b2b900VBNHtC7IdZ7S8b7lN.1",
         schedule: { day: 3, time: "19:30" },
       },
-      {
-        title: "مجلس الخميس",
-        description: "درس إيماني",
-        href: "https://meet.google.com/jrg-oaos-vtd",
-        schedule: { day: 4, time: "22:00" },
-      },
+      fromMajlis("thursday"),
     ],
   },
   {
@@ -103,7 +108,7 @@ export const resourceSections: ResourceSection[] = [
         href: "https://drive.google.com/drive/folders/1PrOie6StMLA8Z3cuageOb1UXPUZiFEaz",
       },
       {
-        title: "صوتيات أمجد سمير",
+        title: "صوتيات الشيخ أمجد سمير",
         description: "تسجيلات صوتية لمحاضرات الشيخ أمجد سمير",
         href: "https://t.me/Amgad_Samir_Sawtiat",
       },
@@ -125,6 +130,10 @@ export const resourceSections: ResourceSection[] = [
       {
         title: "أذكار وأدعية",
         href: "https://www.instagram.com/soulfulnoor_1?gwpx=MXZzNjVueXZ1bWVqcw%3D%3D&utm_source=qr",
+      },
+      {
+        title: "خرائط ذهنية لمواضيع سور القرآن الكريم",
+        href: "https://drive.google.com/drive/folders/1qp8ORPB8nZgkpGOucQ94uLKOaNpGyIF2?usp=drive_link",
       },
     ],
   },

@@ -1,0 +1,49 @@
+.bar {
+  position: fixed;
+  z-index: 30;
+  inset: 0 0 auto 0;
+  display: flex;
+  direction: ltr;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--compact-bar);
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 55%, white);
+  background: color-mix(in srgb, var(--color-paper) 90%, white);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 -100%;
+  transition:
+    translate 320ms ease,
+    opacity 320ms ease;
+}
+
+.visible {
+  pointer-events: auto;
+  opacity: 1;
+  translate: 0 0;
+}
+
+.logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-olive);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

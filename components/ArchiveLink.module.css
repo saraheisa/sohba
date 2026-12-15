@@ -1,0 +1,26 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  color: var(--color-olive);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  touch-action: manipulation;
+}
+
+.link:hover,
+.link:active {
+  color: var(--color-ink);
+}
+
+.link:focus-visible {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 3px;
+}
