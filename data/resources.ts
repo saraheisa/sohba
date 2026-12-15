@@ -102,6 +102,11 @@ export const resourceSections: ResourceSection[] = [
         description: "ملفات صوتية MP3",
         href: "https://drive.google.com/drive/folders/1PrOie6StMLA8Z3cuageOb1UXPUZiFEaz",
       },
+      {
+        title: "صوتيات أمجد سمير",
+        description: "تسجيلات صوتية لمحاضرات الشيخ أمجد سمير",
+        href: "https://t.me/Amgad_Samir_Sawtiat",
+      },
       { title: "جمعية خيرا للصدقات", href: "https://t.me/khiran00" },
       {
         title: "أدعية وأذكار",
