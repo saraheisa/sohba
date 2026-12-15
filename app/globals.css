@@ -80,7 +80,7 @@ body {
   top: var(--header-offset);
   margin: 8px 0 4px;
   padding: 10px 0 6px;
-  background: var(--color-paper);
+  background: rgb(251 247 238 / 75%);
   color: var(--color-olive);
   font-size: 27px;
   text-align: center;
@@ -137,6 +137,14 @@ body {
   font-size: 20px;
   line-height: 1.9;
   text-align: center;
+}
+
+.welcome-alert {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.8;
 }
 
 @media (prefers-reduced-motion: reduce) {

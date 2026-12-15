@@ -1,0 +1,39 @@
+.primary,
+.quiet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 20px;
+  border-radius: 28px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.primary {
+  background: var(--color-olive);
+  color: #fff;
+}
+
+.primary:hover {
+  background: #2f3f1b;
+}
+
+.quiet {
+  border: 1.5px solid var(--color-olive);
+  background: #fff;
+  color: var(--color-olive);
+}
+
+.quiet:hover {
+  background: #f6ecd6;
+}
+
+.primary:focus-visible,
+.quiet:focus-visible {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 2px;
+}

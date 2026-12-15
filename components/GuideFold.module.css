@@ -1,0 +1,45 @@
+.fold {
+  border-radius: 20px;
+  background: var(--color-paper);
+}
+
+.fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary::after {
+  color: var(--color-gold);
+  font-size: 22px;
+  line-height: 1;
+  content: "+";
+}
+
+.fold[open] summary::after {
+  content: "−";
+}
+
+.fold summary:focus-visible {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 2px;
+}
+
+.fold ul {
+  margin: 0;
+  padding: 0 36px 14px 16px;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.fold li {
+  margin-bottom: 4px;
+}
