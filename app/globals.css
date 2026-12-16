@@ -107,6 +107,29 @@ body {
   color: var(--color-olive);
 }
 
+.resource-link.is-today {
+  border: 2.5px solid var(--color-olive);
+  background: #f6ecd6;
+  box-shadow: 0 6px 18px rgb(63 84 36 / 18%);
+}
+
+.resource-link.is-today::before {
+  content: "اليوم 🌟";
+  align-self: center;
+  margin-bottom: 4px;
+  padding: 1px 14px;
+  border-radius: 14px;
+  background: var(--color-olive);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.resource-link.is-today:hover {
+  background: #f6ecd6;
+  color: var(--color-olive);
+}
+
 .resource-link:focus-visible {
   outline: 3px solid var(--color-olive);
   outline-offset: 2px;
@@ -120,6 +143,11 @@ body {
 .resource-description {
   color: var(--color-muted);
   font-size: 14px;
+}
+
+.cairo-time {
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .local-time {
@@ -164,4 +192,16 @@ body::before {
   background: url('/calligraphy.webp') center 38% / min(100%, 640px) auto no-repeat;
   opacity: 0.13;
   pointer-events: none;
+}
+
+.tap-note {
+  align-self: center;
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 20px;
+  background: var(--color-sand, #f6ecd6);
+  color: var(--color-green, #3f5424);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
 }
