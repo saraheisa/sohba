@@ -8,7 +8,11 @@ export function ResourceSection({ section }: { section: ResourceSectionData }) {
         {section.title}
       </h2>
       {section.resources.map((resource, index) => (
-        <ResourceLink key={`${resource.href}-${index}`} resource={resource} />
+        <ResourceLink
+          key={`${resource.href}-${index}`}
+          resource={resource}
+          markToday={section.id === "weekly-gatherings"}
+        />
       ))}
     </section>
   );

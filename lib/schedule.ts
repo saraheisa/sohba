@@ -85,6 +85,17 @@ export function formatCairoSchedule(schedule: Schedule): string {
   return `${cairoWeekday.format(sunday)} · ${clock} بتوقيت القاهرة`;
 }
 
+export function isScheduledToday(schedule: Schedule, now = new Date()): boolean {
+  if (schedule.day === null) return false;
+
+  const cairoNow = getCairoParts(now);
+  const cairoWeekday = new Date(
+    Date.UTC(cairoNow.year, cairoNow.month - 1, cairoNow.day),
+  ).getUTCDay();
+
+  return cairoWeekday === schedule.day;
+}
+
 export function formatLocalTime(schedule: Schedule): string {
   const event = getScheduledInstant(schedule);
   const weekday = schedule.day !== null && event.getDay() !== schedule.day;

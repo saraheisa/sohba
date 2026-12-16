@@ -23,6 +23,7 @@ export default function HomePage() {
         🕘 كل المواعيد بتوقيت مصر (القاهرة)، وبين القوسين الموعد بتوقيتك المحلي
         <LocalTimezone />
       </p>
+      <p className="tap-note">👆 اضغطي على أي كارت وهيفتح لك الرابط مباشرة</p>
       <WelcomeEntry />
       {resourceSections.map((section) => (
         <ResourceSection key={section.title} section={section} />
