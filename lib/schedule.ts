@@ -68,6 +68,23 @@ function getScheduledInstant(schedule: Schedule, now = new Date()): Date {
   return new Date(eventAsUtc - getCairoOffset(firstEstimate));
 }
 
+const cairoClock = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+const cairoWeekday = new Intl.DateTimeFormat("ar-EG", { weekday: "long" });
+
+export function formatCairoSchedule(schedule: Schedule): string {
+  const [hour = 0, minute = 0] = schedule.time.split(":").map(Number);
+  const clock = cairoClock.format(new Date(2000, 0, 1, hour, minute));
+  if (schedule.day === null) return `${clock} بتوقيت القاهرة`;
+
+  const sunday = new Date(2000, 0, 2);
+  sunday.setDate(sunday.getDate() + schedule.day);
+  return `${cairoWeekday.format(sunday)} · ${clock} بتوقيت القاهرة`;
+}
+
 export function formatLocalTime(schedule: Schedule): string {
   const event = getScheduledInstant(schedule);
   const weekday = schedule.day !== null && event.getDay() !== schedule.day;

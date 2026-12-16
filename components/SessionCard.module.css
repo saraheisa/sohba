@@ -1,0 +1,90 @@
+.item {
+  position: relative;
+  padding-inline-start: 34px;
+  padding-bottom: 10px;
+}
+
+.item::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset-inline-start: 5px;
+  top: 27px;
+  bottom: -16px;
+  width: 2px;
+  background: color-mix(in srgb, var(--color-gold) 70%, white);
+  transition: background-color 280ms ease;
+}
+
+.item:last-child::before {
+  display: none;
+}
+
+.item::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  top: 16px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-gold);
+  border-radius: 50%;
+  background: var(--color-paper);
+  transition:
+    transform 280ms ease,
+    background-color 280ms ease,
+    border-color 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.item[data-state="passed"]::before {
+  background: var(--color-olive);
+}
+
+.item[data-state="passed"]::after,
+.item[data-state="active"]::after {
+  border-color: var(--color-olive);
+  background: var(--color-olive);
+}
+
+.item[data-state="active"]::after {
+  transform: scale(1.25);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-olive) 18%, transparent);
+}
+
+.card {
+  border-radius: 18px;
+  padding: 10px 14px 12px;
+  transition:
+    background-color 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.item[data-state="active"] .card {
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(31 22 12 / 7%);
+  outline: 1px solid color-mix(in srgb, var(--color-gold) 80%, white);
+}
+
+.date {
+  display: block;
+  color: var(--color-olive);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.title {
+  margin: 2px 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item::before,
+  .item::after,
+  .card {
+    transition: none;
+  }
+}

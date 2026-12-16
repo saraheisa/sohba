@@ -7,6 +7,12 @@
   --color-gold: #d9a14e;
   --font-body: "El Messiri", sans-serif;
   --font-heading: "Aref Ruqaa", serif;
+  --compact-bar: calc(44px + env(safe-area-inset-top, 0px));
+  --header-offset: env(safe-area-inset-top, 0px);
+}
+
+html[data-header-pinned] {
+  --header-offset: var(--compact-bar);
 }
 
 * {
@@ -69,10 +75,16 @@ body {
 }
 
 .section-title {
-  margin: 20px 0 4px;
+  position: sticky;
+  z-index: 4;
+  top: var(--header-offset);
+  margin: 8px 0 4px;
+  padding: 10px 0 6px;
+  background: rgb(251 247 238 / 75%);
   color: var(--color-olive);
   font-size: 27px;
   text-align: center;
+  transition: top 320ms ease;
 }
 
 .resource-link {
@@ -127,6 +139,14 @@ body {
   text-align: center;
 }
 
+.welcome-alert {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -134,4 +154,14 @@ body {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('/calligraphy.webp') center 38% / min(100%, 640px) auto no-repeat;
+  opacity: 0.13;
+  pointer-events: none;
 }

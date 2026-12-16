@@ -1,0 +1,9 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.group :global(.resource-link) {
+  width: 100%;
+}
