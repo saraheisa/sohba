@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { ArchiveLink } from "@/components/ArchiveLink";
 import { LocalTime } from "@/components/LocalTime";
 import type { Resource } from "@/data/resources";
-import { isScheduledToday } from "@/lib/schedule";
+import { formatCairoClock, isScheduledToday } from "@/lib/schedule";
 import styles from "./ResourceLink.module.css";
 
 function subscribeToNothing() {
@@ -32,7 +32,13 @@ export function ResourceLink({
     >
       <span className="resource-title">
         {resource.title}
-        {resource.schedule && <> · <LocalTime schedule={resource.schedule} /></>}
+        {resource.schedule && (
+          <>
+            {" · "}
+            <span className="cairo-time">{formatCairoClock(resource.schedule)}</span>{" "}
+            <LocalTime schedule={resource.schedule} />
+          </>
+        )}
       </span>
       {resource.description && (
         <span className="resource-description">{resource.description}</span>

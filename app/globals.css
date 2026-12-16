@@ -145,6 +145,11 @@ body {
   font-size: 14px;
 }
 
+.cairo-time {
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .local-time {
   color: var(--color-muted);
   font-size: 14px;
