@@ -13,7 +13,7 @@ export function GuideGroup({ group }: { group: GuideGroupData }) {
       {group.folds.map((fold) => (
         <GuideFold key={fold.title} title={fold.title} points={fold.points} />
       ))}
-      <ActionLink href={group.href}>{group.actionLabel}</ActionLink>
+      {/* <ActionLink href={group.href}>{group.actionLabel}</ActionLink> */}
     </section>
   );
 }

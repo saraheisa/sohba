@@ -8,8 +8,6 @@ export interface GuideGroup {
   title: string;
   description: string;
   folds: GuideFold[];
-  actionLabel: string;
-  href: string;
 }
 
 export const welcomeGroups: GuideGroup[] = [
@@ -37,8 +35,6 @@ export const welcomeGroups: GuideGroup[] = [
         ],
       },
     ],
-    actionLabel: "ادخلي جروب الشات",
-    href: "https://chat.whatsapp.com/CeNdue14dmVFgAzJLaOV2P",
   },
   {
     id: "ibadat",
@@ -66,8 +62,6 @@ export const welcomeGroups: GuideGroup[] = [
         ],
       },
     ],
-    actionLabel: "ادخلي جروب العبادات",
-    href: "https://chat.whatsapp.com/B7EBDXVxG1B6HUWfi4P87C",
   },
 ];
 
