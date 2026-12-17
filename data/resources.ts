@@ -40,6 +40,11 @@ export const resourceSections: ResourceSection[] = [
         href: "https://us05web.zoom.us/j/6964907339?pwd=D5Ion72b2b900VBNHtC7IdZ7S8b7lN.1",
         schedule: { day: 3, time: "19:30" },
       },
+      {
+        title: "دورة أسرار السعادة",
+        href: "https://us05web.zoom.us/j/6964907339?pwd=D5Ion72b2b900VBNHtC7IdZ7S8b7lN.1",
+        schedule: { day: 2, time: "20:00" },
+      },
       fromMajlis("thursday"),
     ],
   },
