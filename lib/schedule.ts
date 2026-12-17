@@ -48,6 +48,18 @@ function getCairoOffset(timestamp: number): number {
   return localAsUtc - Math.floor(timestamp / 60_000) * 60_000;
 }
 
+export function cairoDateTime(
+  year: number,
+  month: number,
+  day: number,
+  hour = 0,
+  minute = 0,
+): Date {
+  const eventAsUtc = Date.UTC(year, month - 1, day, hour, minute);
+  const firstEstimate = eventAsUtc - getCairoOffset(eventAsUtc);
+  return new Date(eventAsUtc - getCairoOffset(firstEstimate));
+}
+
 function getScheduledInstant(schedule: Schedule, now = new Date()): Date {
   const cairoNow = getCairoParts(now);
   const currentDay = new Date(
@@ -56,16 +68,7 @@ function getScheduledInstant(schedule: Schedule, now = new Date()): Date {
   const daysUntilEvent =
     schedule.day === null ? 0 : (schedule.day - currentDay + 7) % 7;
   const [hour, minute] = schedule.time.split(":").map(Number);
-  const eventAsUtc = Date.UTC(
-    cairoNow.year,
-    cairoNow.month - 1,
-    cairoNow.day + daysUntilEvent,
-    hour,
-    minute,
-  );
-  const firstEstimate = eventAsUtc - getCairoOffset(eventAsUtc);
-
-  return new Date(eventAsUtc - getCairoOffset(firstEstimate));
+  return cairoDateTime(cairoNow.year, cairoNow.month, cairoNow.day + daysUntilEvent, hour, minute);
 }
 
 const cairoClock = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {

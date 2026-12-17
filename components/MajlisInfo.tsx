@@ -15,7 +15,7 @@ export function MajlisInfo({ majlis }: { majlis: Majlis }) {
         <LocalTime schedule={majlis.schedule} />
       </p>
       <a className="resource-link" href={majlis.joinHref} target="_blank" rel="noreferrer">
-        <span className="resource-title">رابط المجلس</span>
+        <span className="resource-title">{majlis.joinLabel ?? "رابط المجلس"}</span>
       </a>
     </header>
   );

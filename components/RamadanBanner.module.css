@@ -1,0 +1,23 @@
+.banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin: 0;
+  padding: calc(7px + env(safe-area-inset-top, 0px)) 16px 8px;
+  background: var(--color-olive);
+  color: #fff;
+  text-align: center;
+}
+
+.dua {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.count {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}

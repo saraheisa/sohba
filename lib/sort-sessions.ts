@@ -1,5 +1,6 @@
 import type { Session } from "@/data/majlis";
 
-export function byNewestDate(sessions: Session[]): Session[] {
-  return [...sessions].sort((a, b) => b.date.localeCompare(a.date));
+export function byDate(sessions: Session[], order: "newest" | "oldest" = "newest"): Session[] {
+  const sorted = [...sessions].sort((a, b) => a.date.localeCompare(b.date));
+  return order === "newest" ? sorted.reverse() : sorted;
 }

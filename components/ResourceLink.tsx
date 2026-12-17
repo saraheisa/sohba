@@ -51,7 +51,11 @@ export function ResourceLink({
   return (
     <div className={styles.group}>
       {link}
-      <ArchiveLink href={resource.archiveHref} title={resource.title} />
+      <ArchiveLink
+        href={resource.archiveHref}
+        title={resource.title}
+        label={resource.archiveLabel}
+      />
     </div>
   );
 }

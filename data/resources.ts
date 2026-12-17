@@ -1,4 +1,4 @@
-import { getMajlis, majlisPath } from "@/data/majlis";
+import { getMajlisSummary, majlisPath } from "@/data/majlis";
 import type { Schedule } from "@/lib/schedule";
 
 export interface Resource {
@@ -7,6 +7,7 @@ export interface Resource {
   description?: string;
   schedule?: Schedule;
   archiveHref?: string;
+  archiveLabel?: string;
 }
 
 export interface ResourceSection {
@@ -16,7 +17,7 @@ export interface ResourceSection {
 }
 
 function fromMajlis(slug: string): Resource {
-  const majlis = getMajlis(slug);
+  const majlis = getMajlisSummary(slug);
   if (!majlis) throw new Error(`Missing majlis: ${slug}`);
 
   return {
@@ -25,6 +26,7 @@ function fromMajlis(slug: string): Resource {
     href: majlis.joinHref,
     schedule: majlis.schedule,
     archiveHref: majlisPath(majlis.slug),
+    archiveLabel: majlis.archiveLabel,
   };
 }
 
@@ -34,12 +36,8 @@ export const resourceSections: ResourceSection[] = [
     title: "المجالس الأسبوعية",
     resources: [
       fromMajlis("monday"),
-      {
-        title: "حلقة الأربعاء",
-        description: "تجويد – تصحيح تلاوة",
-        href: "https://us05web.zoom.us/j/6964907339?pwd=D5Ion72b2b900VBNHtC7IdZ7S8b7lN.1",
-        schedule: { day: 3, time: "19:30" },
-      },
+      fromMajlis("tuesday"),
+      fromMajlis("wednesday"),
       fromMajlis("thursday"),
     ],
   },
@@ -134,6 +132,10 @@ export const resourceSections: ResourceSection[] = [
       {
         title: "خرائط ذهنية لمواضيع سور القرآن الكريم",
         href: "https://drive.google.com/drive/folders/1qp8ORPB8nZgkpGOucQ94uLKOaNpGyIF2?usp=drive_link",
+      },
+      {
+        title: "أدعية حسب شعورك",
+        href: "https://www.sujood.co/prayers",
       },
     ],
   },
