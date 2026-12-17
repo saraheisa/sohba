@@ -1,13 +1,14 @@
 .link {
-  display: flex;
+  display: inline-flex;
+  align-self: center;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 10px 18px;
-  border-radius: 28px;
+  min-height: 34px;
+  padding: 4px 14px;
+  border-radius: 999px;
   background: var(--color-olive);
   color: #fff;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
   touch-action: manipulation;

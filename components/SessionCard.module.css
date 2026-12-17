@@ -74,6 +74,11 @@
   font-weight: 700;
 }
 
+.gregorian {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
 .title {
   margin: 2px 0 8px;
   font-size: 17px;

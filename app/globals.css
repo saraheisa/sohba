@@ -195,13 +195,10 @@ body::before {
 }
 
 .tap-note {
-  align-self: center;
   margin: 0;
-  padding: 6px 16px;
-  border-radius: 20px;
-  background: var(--color-sand, #f6ecd6);
-  color: var(--color-green, #3f5424);
-  font-size: 15px;
-  font-weight: 700;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
   text-align: center;
 }

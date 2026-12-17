@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { RamadanBanner } from "@/components/RamadanBanner";
 import "@fontsource/aref-ruqaa/arabic-700.css";
 import "@fontsource/el-messiri/arabic-400.css";
 import "@fontsource/el-messiri/arabic-700.css";
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <meta name="theme-color" content="#3f5424" />
       </head>
       <body>
+        <RamadanBanner />
         {children}
         <script
           type="application/ld+json"

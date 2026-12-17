@@ -1,0 +1,29 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.9;
+  text-align: start;
+}
+
+.body p {
+  margin: 0;
+}
+
+.points {
+  margin: 0;
+  padding-inline-start: 1.15em;
+}
+
+.points li {
+  margin: 2px 0;
+}
+
+.link {
+  color: var(--color-olive);
+  font-weight: 700;
+}

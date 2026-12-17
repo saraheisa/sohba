@@ -3,12 +3,18 @@
 import { useRef } from "react";
 import { SessionCard, type TimelineState } from "@/components/SessionCard";
 import type { Session } from "@/data/majlis";
-import { byNewestDate } from "@/lib/sort-sessions";
+import { byDate } from "@/lib/sort-sessions";
 import { useScrollHighlight } from "@/lib/use-scroll-highlight";
 import styles from "./SessionTimeline.module.css";
 
-export function SessionTimeline({ sessions }: { sessions: Session[] }) {
-  const ordered = byNewestDate(sessions);
+export function SessionTimeline({
+  sessions,
+  order = "newest",
+}: {
+  sessions: Session[];
+  order?: "newest" | "oldest";
+}) {
+  const ordered = byDate(sessions, order);
   const listRef = useRef<HTMLOListElement>(null);
   const activeIndex = useScrollHighlight(listRef, ordered.length);
 

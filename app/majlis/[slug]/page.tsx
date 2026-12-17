@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { CompactHeader } from "@/components/CompactHeader";
+import { MajlisAbout } from "@/components/MajlisAbout";
 import { MajlisInfo } from "@/components/MajlisInfo";
 import { PageFrame } from "@/components/PageFrame";
 import { PreviousSessions } from "@/components/PreviousSessions";
-import { getMajlis, majlisList, majlisPath } from "@/data/majlis";
+import { majlisCatalog, majlisPath } from "@/data/majlis";
+import { loadMajlis } from "@/lib/load-majlis";
 
 export const dynamicParams = false;
 
@@ -14,12 +16,12 @@ interface MajlisPageProps {
 }
 
 export function generateStaticParams() {
-  return majlisList.map((majlis) => ({ slug: majlis.slug }));
+  return majlisCatalog.map((majlis) => ({ slug: majlis.slug }));
 }
 
 export async function generateMetadata({ params }: MajlisPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const majlis = getMajlis(slug);
+  const majlis = await loadMajlis(slug);
   if (!majlis) return {};
 
   const description = `${majlis.theme}. ${majlis.host}`;
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: MajlisPageProps): Promise<Met
 
 export default async function MajlisPage({ params }: MajlisPageProps) {
   const { slug } = await params;
-  const majlis = getMajlis(slug);
+  const majlis = await loadMajlis(slug);
   if (!majlis) notFound();
 
   return (
@@ -43,7 +45,12 @@ export default async function MajlisPage({ params }: MajlisPageProps) {
       <CompactHeader title={majlis.title} />
       <BackLink />
       <MajlisInfo majlis={majlis} />
-      <PreviousSessions sessions={majlis.sessions} />
+      <MajlisAbout majlis={majlis} />
+      <PreviousSessions
+        sessions={majlis.sessions}
+        heading={majlis.sessionsHeading}
+        order={majlis.sessionsOrder}
+      />
     </PageFrame>
   );
 }
