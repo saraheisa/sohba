@@ -20,7 +20,10 @@ export function devicesFor(devices: DeviceRecord[], majlisSlug: string | null): 
   return majlisSlug ? devices.filter((device) => device.majlis.includes(majlisSlug)) : devices;
 }
 
-const runner = globalThis as { sohbaDispatchRunning?: Promise<DispatchLog[]> };
+const runner = globalThis as { sohbaDispatchRunning?: Promise<DispatchLog[]>; sohbaLastTickWrite?: number };
+
+/** The heartbeat is only for the admin's "scheduler awake?" tile: once a minute is plenty, and it saves Redis commands. */
+const HEARTBEAT_EVERY_MS = 55_000;
 
 /**
  * Sends every reminder whose window is open and that nobody has sent yet.
@@ -31,7 +34,10 @@ export function dispatchDueReminders(now = new Date()): Promise<DispatchLog[]> {
   if (runner.sohbaDispatchRunning) return runner.sohbaDispatchRunning;
   const run = (async () => {
     const store = pushStore();
-    await store.setMeta(LAST_TICK_META, now.toISOString());
+    if (Date.now() - (runner.sohbaLastTickWrite ?? 0) >= HEARTBEAT_EVERY_MS) {
+      runner.sohbaLastTickWrite = Date.now();
+      await store.setMeta(LAST_TICK_META, now.toISOString());
+    }
     if (!pushConfigured()) return [];
 
     const logs: DispatchLog[] = [];

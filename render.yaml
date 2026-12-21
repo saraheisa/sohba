@@ -45,7 +45,9 @@ services:
       # ── Scheduling ── the server checks every 30s while awake, but free instances sleep
       # after 15 idle minutes. Point a free external cron (e.g. cron-job.org) at
       #   GET https://sohba.onrender.com/api/notify/tick   every minute
-      # with header   Authorization: Bearer <CRON_SECRET>   (copy the value from the dashboard).
+      # with header   Authorization: Bearer <CRON_SECRET>   (copy the value from the dashboard),
+      # or, if the cron service can't send headers:  .../api/notify/tick?key=<CRON_SECRET>
+      # (then use a letters-and-digits secret, since generated ones can contain + / =).
       - key: CRON_SECRET
         generateValue: true
 

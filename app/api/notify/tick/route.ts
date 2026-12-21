@@ -6,14 +6,24 @@ import { fail, json } from "@/lib/http";
 /**
  * For an external cron (every minute). It both keeps a sleepy host awake and runs the
  * same idempotent check as the in-process ticker, so running both is safe.
- * Send: Authorization: Bearer $CRON_SECRET
+ *
+ * Preferred:  Authorization: Bearer $CRON_SECRET
+ * Fallback for cron services without custom headers:  ?key=$CRON_SECRET
+ * (A URL can end up in logs, but the worst a leaked key allows is running this check,
+ * which only sends reminders that are already due, once.)
  */
+function same(given: string, expected: string): boolean {
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 function authorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET ?? "";
   if (secret.length < 12) return false;
-  const given = Buffer.from(request.headers.get("authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${secret}`);
-  return given.length === expected.length && timingSafeEqual(given, expected);
+  const header = request.headers.get("authorization");
+  if (header) return same(header, `Bearer ${secret}`);
+  return same(new URL(request.url).searchParams.get("key") ?? "", secret);
 }
 
 async function handle(request: Request) {
