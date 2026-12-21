@@ -50,13 +50,43 @@ const organizationJsonLd = {
   description,
 };
 
+const loadingCoverCss = `
+html,body{background:#fbf7ee}
+html[data-loading="true"]{overflow:hidden}
+html[data-loading="true"] .app-content{visibility:hidden!important;pointer-events:none!important}
+#boot-cover{position:fixed;inset:0;z-index:2147483646;background:#fbf7ee}
+html:not([data-loading="true"]) #boot-cover{display:none}
+[data-loading-overlay]{position:fixed;inset:0;z-index:2147483647;background:#fbf7ee;display:grid;place-items:center}
+[data-loading-overlay] svg{display:block;height:auto;color:#3f5424}
+[data-loading-overlay] path{fill:currentColor}
+`;
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" data-loading="true">
       <head>
         <meta name="theme-color" content="#3f5424" />
+        <style dangerouslySetInnerHTML={{ __html: loadingCoverCss }} />
+        <noscript>
+          <style
+            dangerouslySetInnerHTML={{
+              __html:
+                'html[data-loading="true"] .app-content{visibility:visible!important;pointer-events:auto!important}#boot-cover{display:none!important}',
+            }}
+          />
+        </noscript>
       </head>
       <body>
+        <div
+          id="boot-cover"
+          aria-hidden="true"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 2147483646,
+            background: "#fbf7ee",
+          }}
+        />
         <LoadingGate>
           <RamadanBanner />
           {children}
