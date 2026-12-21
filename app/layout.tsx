@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { LoadingGate } from "@/components/LoadingGate";
 import { RamadanBanner } from "@/components/RamadanBanner";
 import "@fontsource/aref-ruqaa/arabic-700.css";
 import "@fontsource/el-messiri/arabic-400.css";
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
   icons: { icon: "/icon.png", apple: "/icon.png" },
+  appleWebApp: { capable: true, title: "صُحبة", statusBarStyle: "default" },
   openGraph: {
     type: "website",
     locale: "ar_EG",
@@ -55,8 +57,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <meta name="theme-color" content="#3f5424" />
       </head>
       <body>
-        <RamadanBanner />
-        {children}
+        <LoadingGate>
+          <RamadanBanner />
+          {children}
+        </LoadingGate>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
