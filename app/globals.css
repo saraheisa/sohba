@@ -24,6 +24,7 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-body);
+  isolation: isolate;
 }
 
 .page-shell {
@@ -37,6 +38,10 @@ body {
   gap: 12px;
   width: min(100%, 480px);
   margin: 0 auto;
+}
+
+.page-content-wide {
+  width: min(100%, 980px);
 }
 
 .brand-logo {

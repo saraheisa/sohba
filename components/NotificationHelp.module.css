@@ -1,0 +1,11 @@
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 22px;
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: start;
+}

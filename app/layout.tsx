@@ -52,6 +52,7 @@ const organizationJsonLd = {
 
 const loadingCoverCss = `
 html,body{background:#fbf7ee}
+body{isolation:isolate}
 html[data-loading="true"]{overflow:hidden}
 html[data-loading="true"] .app-content{visibility:hidden!important;pointer-events:none!important}
 #boot-cover{position:fixed;inset:0;z-index:2147483646;background:#fbf7ee}
