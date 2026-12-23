@@ -29,5 +29,11 @@ export const detail: MajlisDetail = {
       summaryHref:
         "https://drive.google.com/file/d/1FKpzU26PfNpBpnG1Oz4YPEwBNCyDe_JP/view?usp=drive_link",
     },
+    {
+      date: "2026-12-17",
+      title: "🌱زاد الرحلة إلى الآخرة _ اختبار سلسلة فقه القدوم على الله",
+      summaryHref:
+        "https://drive.google.com/file/d/1j8HDjt_1fZ7vJMPO_1FUKxL8koEoGGlR/view?usp=sharing",
+    }
   ],
 };

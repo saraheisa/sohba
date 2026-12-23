@@ -1,0 +1,25 @@
+.instant {
+  fill: currentColor;
+  clip-path: none;
+}
+
+.stroke {
+  fill: currentColor;
+  stroke: none;
+  clip-path: inset(0 0 0 100%);
+  animation: write var(--draw-duration) cubic-bezier(0.22, 0.7, 0.25, 1) forwards;
+  animation-delay: var(--delay);
+}
+
+@keyframes write {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stroke {
+    clip-path: none;
+    animation: none;
+  }
+}

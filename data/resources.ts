@@ -80,8 +80,13 @@ export const resourceSections: ResourceSection[] = [
       {
         title: "دورة الاستعداد لرمضان",
         description: "للشيخ أمجد سمير",
-        href: "https://login.awelshebr.net/courses/products/0d5f5e33-7672-49d8-b85b-8974d61ef175",
+        href: "https://www.amgadsamir.com/course/prepare-for-ramadan-1448",
       },
+      {
+        title: "تدبر كتاب رياض الصالحين",
+        description: "مباشر كل جمعة لأحمد عامر",
+        href: "https://www.youtube.com/playlist?list=PLSSxr3Rf2_X241_jKEKTEsKoiYQOn6Zyh",
+      }
     ],
   },
   {

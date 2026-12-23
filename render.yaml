@@ -1,0 +1,79 @@
+# Render Blueprint for Sohba: Dashboard → New → Blueprint → pick this repo.
+#
+# The site used to be a Static Site. Push reminders need a running Node server, so this
+# is a Web Service. To keep https://sohba.onrender.com, delete the old Static Site first
+# (the onrender.com subdomain comes from the service name), then apply this Blueprint.
+#
+# Values marked `sync: false` are asked for once in the dashboard when the Blueprint is
+# applied and are never stored in git.
+
+services:
+  - type: web
+    name: sohba
+    runtime: node
+    region: frankfurt # closest Render region to Cairo
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start # next start listens on Render's $PORT
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+
+      # ── Web Push ── generate once: npx web-push generate-vapid-keys
+      # Keep them fixed afterwards: new keys make every existing subscription useless
+      # (browsers heal on their next visit, but people who don't visit stop getting reminders).
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      # Must be https: or a real mailto:. Apple (Safari) rejects anything with localhost.
+      - key: VAPID_SUBJECT
+        value: https://sohba.onrender.com
+      - key: SITE_URL
+        value: https://sohba.onrender.com
+
+      # ── Subscriptions storage ── Render's disk is wiped on every deploy, so on the free
+      # plan subscriptions live in Upstash Redis (free tier is plenty). Create a database
+      # at upstash.com and paste its REST URL and token.
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      # Keeps production's data apart from stage, which shares the database and uses the
+      # default prefix. Don't change it after launch: existing subscribers would be left behind.
+      - key: PUSH_KEY_PREFIX
+        value: "sohba:prod:"
+
+      # ── Scheduling ── the server checks every 30s while awake, but free instances sleep
+      # after 15 idle minutes. Point a free external cron (e.g. cron-job.org) at
+      #   GET https://sohba.onrender.com/api/notify/tick   every minute
+      # with header   Authorization: Bearer <CRON_SECRET>   (copy the value from the dashboard),
+      # or, if the cron service can't send headers:  .../api/notify/tick?key=<CRON_SECRET>
+      # (then use a letters-and-digits secret, since generated ones can contain + / =).
+      - key: CRON_SECRET
+        generateValue: true
+
+      # ── ركن الفانوس (/lantern) ── at least 8 characters. Changing it signs admins out.
+      - key: NOTIFY_ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true
+
+# ── Paid alternative (Starter plan, no sleeping, no Upstash) ────────────────────────────
+# Change `plan: free` to `plan: starter`, delete the two UPSTASH_* entries, and add to the
+# service above:
+#
+#     disk:
+#       name: push-data
+#       mountPath: /var/data
+#       sizeGB: 1
+#
+# plus this env var:
+#
+#       - key: PUSH_DATA_DIR
+#         value: /var/data
+#
+# A service with a disk runs as a single instance and redeploys with a short downtime.
+# Keep the external cron anyway as a backup for the in-process timer.

@@ -3,7 +3,7 @@ export interface Schedule {
   time: string;
 }
 
-interface DateParts {
+export interface DateParts {
   year: number;
   month: number;
   day: number;
@@ -21,7 +21,7 @@ const cairoFormatter = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
 });
 
-function getCairoParts(date: Date): DateParts {
+export function getCairoParts(date: Date): DateParts {
   const parts = cairoFormatter.formatToParts(date);
   const readPart = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((part) => part.type === type)?.value);

@@ -1,0 +1,75 @@
+.trigger {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 4px 14px;
+  border: 1.5px solid var(--color-olive);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-olive);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.trigger:hover {
+  background: #f6ecd6;
+}
+
+.trigger:focus-visible,
+.close:focus-visible {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 2px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: end center;
+  padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgb(31 22 12 / 42%);
+}
+
+.dialog {
+  position: relative;
+  width: min(100%, 480px);
+  max-height: min(88vh, 720px);
+  overflow: auto;
+  border: 1.5px solid var(--color-gold);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgb(31 22 12 / 18%);
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-olive);
+  font: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.body {
+  padding-top: 8px;
+}
+
+@media (min-width: 640px) {
+  .overlay {
+    place-items: center;
+  }
+}
