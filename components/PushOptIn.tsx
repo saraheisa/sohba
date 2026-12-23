@@ -77,7 +77,7 @@ export function PushOptIn({ push }: { push: PushDevice }) {
           <p className={styles.status}>
             <span className={styles.dot} aria-hidden="true" /> التذكير شغال على الجهاز ده
           </p>
-          <p className={styles.copy}>هنفكرك يوم المجلس الصبح، وقبله بنص ساعة، وقبله بدقيقة 🤍</p>
+          <p className={styles.copy}>هنفكرك بمواعيد المجالس🤍</p>
           <MajlisChoice value={selected} onChange={saveChoice} disabled={push.busy !== null} />
           {selected.length === 0 && (
             <p className={styles.note}>اختاري مجلس واحد على الأقل، أو اقفلي التذكير خالص من تحت.</p>
