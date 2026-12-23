@@ -41,6 +41,10 @@ services:
         sync: false
       - key: UPSTASH_REDIS_REST_TOKEN
         sync: false
+      # Keeps production's data apart from stage, which shares the database and uses the
+      # default prefix. Don't change it after launch: existing subscribers would be left behind.
+      - key: PUSH_KEY_PREFIX
+        value: "sohba:prod:"
 
       # ── Scheduling ── the server checks every 30s while awake, but free instances sleep
       # after 15 idle minutes. Point a free external cron (e.g. cron-job.org) at

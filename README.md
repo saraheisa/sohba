@@ -24,7 +24,7 @@ Run `npm run lint`, `npm run typecheck`, and `npm run build` before deployment.
 `render.yaml` is a Render Blueprint: Dashboard → New → Blueprint → this repo. It creates a Node **Web Service**; push reminders cannot run on a Static Site. To keep `sohba.onrender.com`, delete the old Static Site before applying it. The comments in `render.yaml` list every setting; the short version:
 
 - **VAPID keys** (`npx web-push generate-vapid-keys`): set once, never rotate casually. `VAPID_SUBJECT` must be `https:` or a real `mailto:`, never `localhost` (Apple rejects it).
-- **Storage**: Render wipes the disk on deploy. Free plan → Upstash Redis (`UPSTASH_REDIS_REST_URL` / `_TOKEN`). Starter plan → a disk plus `PUSH_DATA_DIR`. Locally, `.data/push-store.json` is used.
+- **Storage**: Render wipes the disk on deploy. Free plan → Upstash Redis (`UPSTASH_REDIS_REST_URL` / `_TOKEN`). Stage and production can share one database if `PUSH_KEY_PREFIX` differs: stage leaves it unset, `render.yaml` sets production's. Starter plan → a disk plus `PUSH_DATA_DIR`. Locally, `.data/push-store.json` is used.
 - **Cron**: free instances sleep, so an external cron must call `GET /api/notify/tick` every minute with `Authorization: Bearer $CRON_SECRET`. Each reminder is sent once however often it is called.
 - **Check**: open `/lantern` → «نبض المكان» should show keys «تمام», the right storage, and the scheduler «صاحي». Send a test from «طاولة التجارب»; it reaches only that device.
 

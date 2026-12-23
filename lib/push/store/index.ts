@@ -13,11 +13,16 @@ function redisSettings(): { url: string; token: string } | null {
   return url && token ? { url: url.replace(/\/$/, ""), token } : null;
 }
 
+/** Lets two deployments (stage and production) share one database without mixing subscribers or claims. */
+function keyPrefix(): string {
+  return process.env.PUSH_KEY_PREFIX?.trim() || "sohba:push:";
+}
+
 export function pushStore(): PushStore {
   if (!holder.sohbaPushStore) {
     const redis = redisSettings();
     holder.sohbaPushStore = redis
-      ? new RedisStore(redis.url, redis.token)
+      ? new RedisStore(redis.url, redis.token, keyPrefix())
       : new FileStore(process.env.PUSH_DATA_DIR ?? path.join(process.cwd(), ".data"));
   }
   return holder.sohbaPushStore;

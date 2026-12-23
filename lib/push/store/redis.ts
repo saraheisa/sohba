@@ -9,13 +9,14 @@ type Command = (string | number)[];
  */
 export class RedisStore implements PushStore {
   readonly kind = "redis" as const;
-  private readonly prefix = "sohba:push:";
+  private readonly prefix: string;
   private readonly url: string;
   private readonly token: string;
 
-  constructor(url: string, token: string) {
+  constructor(url: string, token: string, prefix: string) {
     this.url = url;
     this.token = token;
+    this.prefix = prefix;
   }
 
   private key(name: string): string {
