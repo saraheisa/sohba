@@ -116,7 +116,7 @@ export function welcomeMessage(): PushMessage {
   return {
     payload: {
       title: "التذكير اشتغل 🤍",
-      body: "هنفكرك الصبح بموعد المجلس وموضوعه لو معلن، وقبله بنص ساعة، ومع بدايته.",
+      body: "تذكيرات المجالس وجرعات الخير هتوصلكم أول بأول 🤍🌻",
       url: "/",
       tag: "welcome",
       kind: "welcome",
