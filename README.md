@@ -30,7 +30,7 @@ Run `npm run lint`, `npm run typecheck`, and `npm run build` before deployment.
 
 iPhone notifications work after adding the site to the Home Screen.
 
-The hidden admin room is `/lantern` (or tap the closing line on the home page five times).
+The hidden admin room is `/lantern` (or tap the closing line on the home page five times). «كلام التذكير» there edits the three reminders of each majlis; the text is stored with the push data (`templates:<slug>`), and the defaults are in `lib/push/templates.ts`.
 
 ## Project structure
 

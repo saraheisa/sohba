@@ -1,5 +1,5 @@
-import type { LanternOverview } from "@/lib/admin/types";
-import type { DispatchLog, ReminderKind } from "@/lib/push/types";
+import type { LanternOverview, MajlisTemplates } from "@/lib/admin/types";
+import type { DispatchLog, ReminderKind, ReminderTemplate } from "@/lib/push/types";
 
 export class LanternError extends Error {
   constructor(
@@ -37,6 +37,11 @@ export const lanternApi = {
       | { type: "reminder"; majlis: string; kind: ReminderKind; confirm: number }
       | { type: "announcement"; title: string; body: string; majlis?: string; confirm: number },
   ) => request<{ ok: boolean; log: DispatchLog }>("/api/lantern/broadcast", "POST", body),
+  templates: () => request<{ majalis: MajlisTemplates[] }>("/api/lantern/templates"),
+  saveTemplates: (majlis: string, templates: Record<ReminderKind, ReminderTemplate>) =>
+    request<{ majlis: MajlisTemplates }>("/api/lantern/templates", "PUT", { majlis, templates }),
+  resetTemplates: (majlis: string) =>
+    request<{ majlis: MajlisTemplates }>("/api/lantern/templates", "DELETE", { majlis }),
 };
 
 /** Turns any admin API failure into a short, friendly line. */
@@ -59,6 +64,12 @@ export function lanternErrorText(error: unknown): string {
       return "مفيش ولا جهاز مشترك هنا لسه.";
     case "empty-announcement":
       return "العنوان والرسالة الاتنين لازم يتكتبوا.";
+    case "empty-template":
+      return "كل تذكير محتاج عنوان ونص.";
+    case "template-too-long":
+      return "في رسالة أطول من المسموح. قصّريها شوية.";
+    case "unknown-placeholder":
+      return `${String(error.data.placeholder ?? "{؟}")} مش كلمة متغيّرة معروفة. راجعي الأقواس.`;
     case "slow-down":
       return `استني ${String(error.data.retryAfter ?? "شوية")} ثانية.`;
     default:

@@ -1,31 +1,43 @@
-import type { MajlisSummary } from "@/data/majlis";
-import { majlisPath } from "@/data/majlis";
+import { detail as monday } from "@/data/councils/monday";
+import { detail as thursday } from "@/data/councils/thursday";
+import { detail as tuesday } from "@/data/councils/tuesday";
+import { detail as wednesday } from "@/data/councils/wednesday";
+import { majlisPath, type MajlisSummary, type Session } from "@/data/majlis";
 import { topicFor } from "@/lib/push/send";
-import type { PushMessage, ReminderKind } from "@/lib/push/types";
-import { formatCairoClock } from "@/lib/schedule";
+import { fillTemplate, type TemplateValues } from "@/lib/push/template-text";
+import { defaultTemplate } from "@/lib/push/templates";
+import type { PushMessage, ReminderKind, SavedTemplates } from "@/lib/push/types";
+import { formatCairoClock, getCairoParts } from "@/lib/schedule";
 
-const morningLines = [
-  "صباح الخير 🌿 النهارده لقاء حلو مستنيكي، خلّي قلبك جاهز.",
-  "صباح النور 🤍 يوم المجلس يوم دافي.. جهّزي نيتك وتعالي.",
-  "صباح الورد 🌸 النهارده هنجتمع على الخير، مكانك مستنيكي.",
-];
+const sessionsBySlug: Record<string, Session[]> = {
+  monday: monday.sessions,
+  tuesday: tuesday.sessions,
+  wednesday: wednesday.sessions,
+  thursday: thursday.sessions,
+};
 
-const soonLines = [
-  "باقي نص ساعة ✨ خدي نفسك، وجهّزي مكانك.. المجلس قرّب.",
-  "نص ساعة ونلتقي 🌙 رتّبي وقتك، اللقاء هيبدأ كمان شوية.",
-  "المجلس قرّب 💛 باقي نص ساعة، مستنيينك بكل حب.",
-];
+function cairoToday(): string {
+  const { year, month, day } = getCairoParts(new Date());
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
 
-const nowLines = [
-  "دقيقة واحدة ونبدأ 🌟 ادخلي، مكانك مستنيكي.",
-  "المجلس هيبدأ دلوقتي 🤍 يلا بينا، اللقاء على وشك.",
-  "لحظة ونلتقي ✨ افتحي الرابط، المجلس هيبدأ.",
-];
+/**
+ * A scheduled reminder names only the session dated that day. Test and manual sends
+ * (whose dayKey is not a date) name the next session on file.
+ */
+function sessionTitle(slug: string, dayKey: string): string | undefined {
+  const sessions = sessionsBySlug[slug] ?? [];
+  const session = /^\d{4}-\d{2}-\d{2}$/.test(dayKey)
+    ? sessions.find((item) => item.date === dayKey)
+    : sessions
+        .filter((item) => item.date >= cairoToday())
+        .sort((a, b) => a.date.localeCompare(b.date))[0];
 
-function pickLine(lines: string[], seed: string): string {
-  let hash = 0;
-  for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return lines[hash % lines.length] ?? lines[0] ?? "";
+  // Page titles may carry emoji or "_" separators that read badly in a notification.
+  return session?.title
+    .replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, "")
+    .replace(/\s*_\s*/g, " – ")
+    .trim();
 }
 
 const MINUTE = 60;
@@ -38,29 +50,33 @@ export const reminderKindLabels: Record<ReminderKind, string> = {
 
 /**
  * The real reminder. `ttlSeconds` keeps a late device from getting "starts in a minute"
- * an hour after the majlis began.
+ * an hour after the majlis began. `saved` is the admin's text (loadSavedTemplates), read
+ * right before sending; stages without any use the default.
  */
 export function reminderMessage(
   majlis: MajlisSummary,
   kind: ReminderKind,
   dayKey: string,
   ttlSeconds: number,
+  saved: SavedTemplates,
 ): PushMessage {
-  const clock = formatCairoClock(majlis.schedule);
   const url = majlisPath(majlis.slug);
   const tag = `${majlis.slug}-${kind}-${dayKey}`;
-  const seed = `${dayKey}-${majlis.slug}-${kind}`;
   const sentAt = new Date().toISOString();
 
-  const payload =
-    kind === "morning"
-      ? {
-          title: `${majlis.title} النهارده 🌿`,
-          body: `${pickLine(morningLines, seed)} ${majlis.theme} · ${clock} بتوقيت القاهرة`,
-        }
-      : kind === "soon"
-        ? { title: `${majlis.title} بعد نص ساعة ✨`, body: `${pickLine(soonLines, seed)} ${clock} بتوقيت القاهرة` }
-        : { title: `${majlis.title} هيبدأ دلوقتي 🌙`, body: `${pickLine(nowLines, seed)} ${majlis.theme}` };
+  const session = sessionTitle(majlis.slug, dayKey);
+  const values: TemplateValues = {
+    الساعة: formatCairoClock(majlis.schedule),
+    الموضوع: session ?? majlis.theme,
+    "لقاء اليوم": session,
+  };
+  const fallback = defaultTemplate(majlis, kind, dayKey);
+  const template = saved[kind] ?? fallback;
+  // Custom text made only of an unannounced session title fills in to nothing; never send that blank.
+  const payload = {
+    title: fillTemplate(template.title, values) || fillTemplate(fallback.title, values),
+    body: fillTemplate(template.body, values) || fillTemplate(fallback.body, values),
+  };
 
   return {
     payload: { ...payload, url, tag, kind: "reminder", sentAt },
@@ -71,8 +87,8 @@ export function reminderMessage(
 }
 
 /** A clearly-labelled copy of a reminder, for one device only. Unique tag so every test alerts. */
-export function testMessage(majlis: MajlisSummary, kind: ReminderKind): PushMessage {
-  const real = reminderMessage(majlis, kind, "test", 5 * MINUTE);
+export function testMessage(majlis: MajlisSummary, kind: ReminderKind, saved: SavedTemplates): PushMessage {
+  const real = reminderMessage(majlis, kind, "test", 5 * MINUTE, saved);
   const tag = `test-${Date.now()}`;
   return {
     ...real,
@@ -100,7 +116,7 @@ export function welcomeMessage(): PushMessage {
   return {
     payload: {
       title: "التذكير اشتغل 🤍",
-      body: "هنفكرك يوم المجلس الصبح، وقبله بنص ساعة، وقبله بدقيقة.",
+      body: "هنفكرك الصبح بموعد المجلس وموضوعه لو معلن، وقبله بنص ساعة، ومع بدايته.",
       url: "/",
       tag: "welcome",
       kind: "welcome",

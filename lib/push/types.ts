@@ -2,6 +2,15 @@ export type ReminderKind = "morning" | "soon" | "now";
 
 export const reminderKinds: readonly ReminderKind[] = ["morning", "soon", "now"];
 
+/** Editable text of one reminder. May hold placeholders: see lib/push/template-text.ts. */
+export interface ReminderTemplate {
+  title: string;
+  body: string;
+}
+
+/** The stages an admin customised for one majlis; a missing stage uses its default. */
+export type SavedTemplates = Partial<Record<ReminderKind, ReminderTemplate>>;
+
 export interface PushKeys {
   p256dh: string;
   auth: string;

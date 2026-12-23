@@ -7,6 +7,7 @@ import { DEVICE_COOKIE, readDeviceId, resolveOwnDevice } from "@/lib/push/device
 import { pingMessage, reminderKindLabels, testMessage } from "@/lib/push/messages";
 import { nextMajlis } from "@/lib/push/reminders";
 import { PushNotConfiguredError } from "@/lib/push/send";
+import { loadSavedTemplates } from "@/lib/push/templates";
 import { reminderKinds, type ReminderKind } from "@/lib/push/types";
 import { isPushEndpoint } from "@/lib/push/validate";
 
@@ -30,7 +31,9 @@ export async function POST(request: Request) {
   if (!device) return fail(404, "device-not-registered");
 
   const majlis = (typeof body.majlis === "string" && getMajlisSummary(body.majlis)) || nextMajlis();
-  const message = isReminder ? testMessage(majlis, kind as ReminderKind) : pingMessage();
+  const message = isReminder
+    ? testMessage(majlis, kind as ReminderKind, await loadSavedTemplates(majlis.slug))
+    : pingMessage();
   const label = isReminder ? `تجربة: ${majlis.title} · ${reminderKindLabels[kind as ReminderKind]}` : "تجربة: نقرة على الفانوس";
 
   try {

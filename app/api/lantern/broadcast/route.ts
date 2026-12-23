@@ -5,6 +5,7 @@ import { pushConfigured } from "@/lib/push/config";
 import { broadcast, devicesFor } from "@/lib/push/dispatch";
 import { announcementMessage, reminderKindLabels, reminderMessage } from "@/lib/push/messages";
 import { pushStore } from "@/lib/push/store";
+import { loadSavedTemplates } from "@/lib/push/templates";
 import { reminderKinds, type ReminderKind } from "@/lib/push/types";
 
 const clean = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
       return fail(400, "invalid-reminder");
     }
     const dayKey = `manual-${Date.now()}`;
-    message = reminderMessage(majlis, kind as ReminderKind, dayKey, 60 * 60);
+    message = reminderMessage(majlis, kind as ReminderKind, dayKey, 60 * 60, await loadSavedTemplates(majlis.slug));
     label = `يدوي: ${majlis.title} · ${reminderKindLabels[kind as ReminderKind]}`;
   } else if (body.type === "announcement") {
     const title = clean(body.title, 80);

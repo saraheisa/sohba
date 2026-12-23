@@ -5,7 +5,8 @@ import { reminderMessage, reminderKindLabels } from "@/lib/push/messages";
 import { dueReminders } from "@/lib/push/reminders";
 import { sendToDevices } from "@/lib/push/send";
 import { pushStore } from "@/lib/push/store";
-import type { DeviceRecord, DispatchLog, DispatchSource, PushMessage, SendReport } from "@/lib/push/types";
+import { loadSavedTemplates } from "@/lib/push/templates";
+import type { DeviceRecord, DispatchLog, DispatchSource, PushMessage, SavedTemplates, SendReport } from "@/lib/push/types";
 
 const CLAIM_TTL_SECONDS = 3 * 24 * 60 * 60;
 export const LAST_TICK_META = "lastTick";
@@ -45,16 +46,19 @@ export function dispatchDueReminders(now = new Date()): Promise<DispatchLog[]> {
       if (!(await store.claim(plan.key, CLAIM_TTL_SECONDS))) continue;
       const label = `${plan.majlis.title} · ${reminderKindLabels[plan.kind]}`;
       let recipients: DeviceRecord[];
+      let saved: SavedTemplates;
       try {
-        recipients = devicesFor(await store.listDevices(), plan.majlis.slug);
+        const [devices, templates] = await Promise.all([store.listDevices(), loadSavedTemplates(plan.majlis.slug)]);
+        recipients = devicesFor(devices, plan.majlis.slug);
+        saved = templates;
       } catch (error) {
         // Nothing was sent yet, so let the next tick try again.
         await store.release(plan.key).catch(() => undefined);
-        console.error(`[push] could not load devices for ${plan.key}`, error);
+        console.error(`[push] could not load devices or text for ${plan.key}`, error);
         continue;
       }
       const ttl = Math.round((plan.until.getTime() - now.getTime()) / 1000);
-      const report = await sendToDevices(recipients, reminderMessage(plan.majlis, plan.kind, plan.dayKey, ttl)).catch(
+      const report = await sendToDevices(recipients, reminderMessage(plan.majlis, plan.kind, plan.dayKey, ttl, saved)).catch(
         (error: unknown): SendReport => ({
           sent: 0,
           failed: recipients.length,

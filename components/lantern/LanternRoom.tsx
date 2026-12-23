@@ -10,6 +10,7 @@ import { LanternLock } from "./LanternLock";
 import { Logbook } from "./Logbook";
 import { Megaphone } from "./Megaphone";
 import { Pulse } from "./Pulse";
+import { TemplateDesk } from "./TemplateDesk";
 import { Timetable } from "./Timetable";
 import styles from "./lantern.module.css";
 
@@ -107,6 +108,7 @@ export function LanternRoom({ initiallyUnlocked, configured }: { initiallyUnlock
       {panelProps ? (
         <div className={styles.grid}>
           <Pulse {...panelProps} />
+          <TemplateDesk onError={onError} />
           <DeviceBench {...panelProps} />
           <Timetable {...panelProps} />
           <Megaphone {...panelProps} />
