@@ -17,9 +17,14 @@ import styles from "./KhawaterHomeCard.module.css";
  */
 export async function KhawaterHomeCard() {
   await connection();
-  if (!isKhawaterEnabled()) return null;
-
-  const deps = khawaterDeps();
+  let deps;
+  try {
+    if (!isKhawaterEnabled()) return null;
+    deps = khawaterDeps();
+  } catch (error) {
+    console.error("[khawater] home card hidden", error);
+    return null;
+  }
   const [daily, today] = await Promise.all([
     getDailyAyah(deps).catch(() => null),
     countToday(deps).catch(() => null),

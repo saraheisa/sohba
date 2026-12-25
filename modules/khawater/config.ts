@@ -28,13 +28,24 @@ function blankToUndefined(env: NodeJS.ProcessEnv): Record<string, string | undef
   return Object.fromEntries(Object.entries(env).map(([key, value]) => [key, value?.trim() ? value.trim() : undefined]));
 }
 
-export function readConfig(env: NodeJS.ProcessEnv = process.env) {
-  const parsed = schema.safeParse(blankToUndefined(env));
-  if (!parsed.success) {
-    const fields = parsed.error.issues.map((issue) => issue.path.join(".")).join(", ");
-    throw new Error(`خواطر: invalid settings: ${fields}`);
+/**
+ * A setting with a wrong value is ignored with a warning, never fatal: a typo in an optional
+ * key must not take down the home page. The feature then falls back as if it were unset.
+ */
+function parseLeniently(env: NodeJS.ProcessEnv): z.infer<typeof schema> {
+  const raw = blankToUndefined(env);
+  const kept: Record<string, string | undefined> = {};
+  for (const [key, field] of Object.entries(schema.shape)) {
+    const value = raw[key];
+    if (value === undefined) continue;
+    if ((field as z.ZodType).safeParse(value).success) kept[key] = value;
+    else console.warn(`[khawater] ignoring ${key}: its value isn't valid (see .env.example)`);
   }
-  const value = parsed.data;
+  return schema.parse(kept);
+}
+
+export function readConfig(env: NodeJS.ProcessEnv = process.env) {
+  const value = parseLeniently(env);
   const production = value.NODE_ENV === "production";
   const redisUrl = value.UPSTASH_REDIS_REST_URL ?? value.KV_REST_API_URL;
   const redisToken = value.UPSTASH_REDIS_REST_TOKEN ?? value.KV_REST_API_TOKEN;
