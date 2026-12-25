@@ -1,0 +1,107 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #eadfc6;
+  background: #fff;
+  color: #8f1c3b;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.button:active {
+  transform: scale(1.18);
+}
+
+.button[data-on="true"] {
+  border-color: #f0c9d3;
+  background: #fcf0f3;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 2px;
+}
+
+.card {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 22px;
+  font-size: 15px;
+}
+
+.big {
+  width: 60px;
+  height: 60px;
+  border: none;
+  border-radius: 30px;
+  background: #fcf0f3;
+}
+
+.big:active {
+  transform: scale(1.08);
+}
+
+.bar {
+  height: 46px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 23px;
+  background: #fcf0f3;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.flying {
+  position: absolute;
+  bottom: 30px;
+  inset-inline-start: 12px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: fly 1500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(0, -12px) scale(1);
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -190px) scale(1.25) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flying {
+    display: none;
+  }
+
+  .button,
+  .button:active {
+    transition: none;
+    transform: none;
+  }
+}

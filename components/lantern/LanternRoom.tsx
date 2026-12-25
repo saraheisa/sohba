@@ -6,6 +6,7 @@ import type { LanternOverview } from "@/lib/admin/types";
 import { LanternError, lanternApi, lanternErrorText } from "./api";
 import { DeviceBench } from "./DeviceBench";
 import { FutureDrawer } from "./FutureDrawer";
+import { DailyAyahDesk, ReciterDesk, ReportsDesk } from "./KhawaterDesks";
 import { LanternLock } from "./LanternLock";
 import { Logbook } from "./Logbook";
 import { Megaphone } from "./Megaphone";
@@ -108,6 +109,9 @@ export function LanternRoom({ initiallyUnlocked, configured }: { initiallyUnlock
       {panelProps ? (
         <div className={styles.grid}>
           <Pulse {...panelProps} />
+          <DailyAyahDesk onError={onError} />
+          <ReciterDesk onError={onError} />
+          <ReportsDesk onError={onError} />
           <TemplateDesk onError={onError} />
           <DeviceBench {...panelProps} />
           <Timetable {...panelProps} />

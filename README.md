@@ -32,6 +32,17 @@ iPhone notifications work after adding the site to the Home Screen.
 
 The hidden admin room is `/lantern` (or tap the closing line on the home page five times). «كلام التذكير» there edits the three reminders of each majlis; the text is stored with the push data (`templates:<slug>`), and the defaults are in `lib/push/templates.ts`.
 
+## خواطر (Quran reflections)
+
+Members write a khatera on one or more ayat, with their name or as «إحدى الصُحبة», react with «وصلتني», share links, and listen to today's ayah. Admins set today's ayah, the reciter and handle reports in `/lantern`.
+
+- Code: `modules/khawater` (domain → application → infrastructure → ui). See `docs/adr/` for why it's shaped this way.
+- Pages: `/khawater` (swipe deck), `/khawater/new`, `/k/<id>` (one khatera), `/khawater/ayah/<surah:ayah>`, `/khawater/notifications`. The home page shows a خواطر card with today's ayah.
+- Locally nothing extra is needed: without `DATABASE_URL` data stays in memory, ayat come from AlQuran Cloud, and Turnstile is skipped.
+- In production خواطر stays hidden until `DATABASE_URL` is set. The other settings are in `.env.example` and `render.yaml`.
+- Database: `npm run db:generate` after changing `modules/khawater/infrastructure/db/schema.ts`, `npm run db:migrate` to apply to `DATABASE_URL`. CI applies migrations on pushes to `stage` and `main` when the GitHub environment has a `DATABASE_URL` secret.
+- Tests: `npm test` (Vitest, no network or database). With `TEST_DATABASE_URL` pointing at a throwaway Postgres, the repository tests also run against it (CI does this).
+
 ## Project structure
 
 - `app/` contains the route, document metadata, and global styles.
@@ -40,3 +51,4 @@ The hidden admin room is `/lantern` (or tap the closing line on the home page fi
 - `lib/schedule.ts` converts Cairo meeting times to the visitor's local time.
 - `lib/push/` sends majlis reminders at 8:00 Cairo, 30 minutes before, and 1 minute before; `lib/admin/` guards the `/lantern` admin API.
 - `public/` contains the logo, social preview, icon, sitemap, robots file, and service worker.
+- `modules/khawater/` is the خواطر feature; `drizzle/` holds its SQL migrations.

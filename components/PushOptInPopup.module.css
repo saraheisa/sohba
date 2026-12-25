@@ -3,9 +3,10 @@
   align-self: center;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 34px;
   padding: 4px 14px;
-  border: 1.5px solid var(--color-olive);
+  border: 1.5px solid var(--color-gold);
   border-radius: 999px;
   background: #fff;
   color: var(--color-olive);
@@ -16,7 +17,8 @@
   touch-action: manipulation;
 }
 
-.trigger:hover {
+.trigger:hover,
+.trigger[data-on="true"] {
   background: #f6ecd6;
 }
 

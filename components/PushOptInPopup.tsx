@@ -72,11 +72,16 @@ export function PushOptInPopup() {
 
   if (!available) return null;
 
-  const triggerLabel = push.phase === "on" ? "التذكير شغال 🔔" : "تذكير المجالس 🔔";
+  // One switch for the whole app: majlis reminders, new khawater and today's ayah.
+  const triggerLabel = push.phase === "on" ? "التنبيهات شغالة" : "فعّلي التنبيهات";
 
   return (
     <>
-      <button className={styles.trigger} type="button" onClick={() => setOpen(true)}>
+      <button className={styles.trigger} type="button" onClick={() => setOpen(true)} data-on={push.phase === "on"}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4l2-2z" />
+          <path d="M10 20a2 2 0 0 0 4 0" />
+        </svg>
         {triggerLabel}
       </button>
 

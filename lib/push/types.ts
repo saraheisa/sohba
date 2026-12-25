@@ -33,7 +33,7 @@ export interface DeviceRecord extends BrowserSubscription {
   updatedAt: string;
 }
 
-export type MessageKind = "reminder" | "test" | "welcome" | "announcement";
+export type MessageKind = "reminder" | "test" | "welcome" | "announcement" | "khatera" | "daily-ayah";
 
 /** The JSON the service worker receives. Keep in sync with public/sw.js. */
 export interface PushPayload {
@@ -63,7 +63,7 @@ export interface SendReport {
   errors: string[];
 }
 
-export type DispatchSource = "scheduler" | "broadcast" | "device-test";
+export type DispatchSource = "scheduler" | "broadcast" | "device-test" | "khawater";
 
 export interface DispatchLog extends SendReport {
   id: string;

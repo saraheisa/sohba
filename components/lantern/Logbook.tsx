@@ -3,7 +3,12 @@ import { fromNow } from "./api";
 import type { PanelProps } from "./LanternRoom";
 import styles from "./lantern.module.css";
 
-const sourceIcon: Record<DispatchSource, string> = { scheduler: "⏰", broadcast: "📣", "device-test": "🧪" };
+const sourceIcon: Record<DispatchSource, string> = {
+  scheduler: "⏰",
+  broadcast: "📣",
+  "device-test": "🧪",
+  khawater: "📖",
+};
 
 export function Logbook({ overview, now }: PanelProps) {
   return (

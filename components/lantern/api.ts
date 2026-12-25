@@ -1,5 +1,17 @@
 import type { LanternOverview, MajlisTemplates } from "@/lib/admin/types";
 import type { DispatchLog, ReminderKind, ReminderTemplate } from "@/lib/push/types";
+import type { AppSettings } from "@/modules/khawater/application/ports/repositories";
+import type { ModerationQueue } from "@/modules/khawater/application/use-cases/moderation";
+import type { AyatView } from "@/modules/khawater/application/views";
+import type { AyahRange } from "@/modules/khawater/domain/ayah-range";
+import type { ModerationAction } from "@/modules/khawater/domain/report";
+
+export interface PlannedDay {
+  day: string;
+  range: AyahRange;
+  reciterId: string;
+  notify: boolean;
+}
 
 export class LanternError extends Error {
   constructor(
@@ -42,6 +54,21 @@ export const lanternApi = {
     request<{ majlis: MajlisTemplates }>("/api/lantern/templates", "PUT", { majlis, templates }),
   resetTemplates: (majlis: string) =>
     request<{ majlis: MajlisTemplates }>("/api/lantern/templates", "DELETE", { majlis }),
+
+  // ── خواطر ──
+  khawaterSettings: () =>
+    request<{ settings: AppSettings; reciters: { id: string; name: string }[] }>("/api/lantern/khawater/settings"),
+  saveKhawaterSettings: (patch: Partial<AppSettings>) =>
+    request<{ settings: AppSettings }>("/api/lantern/khawater/settings", "PUT", patch),
+  dailyAyat: () => request<{ today: string; items: PlannedDay[] }>("/api/lantern/khawater/daily-ayah"),
+  previewAyat: (range: string) =>
+    request<{ ayat: AyatView }>(`/api/lantern/khawater/daily-ayah?${new URLSearchParams({ preview: range })}`),
+  saveDailyAyah: (body: { day: string; range: AyahRange; notify: boolean }) =>
+    request<{ saved: PlannedDay }>("/api/lantern/khawater/daily-ayah", "POST", body),
+  removeDailyAyah: (day: string) => request<{ ok: boolean }>("/api/lantern/khawater/daily-ayah", "DELETE", { day }),
+  reports: () => request<ModerationQueue>("/api/lantern/khawater/reports"),
+  moderate: (id: string, action: ModerationAction) =>
+    request<ModerationQueue>("/api/lantern/khawater/reports", "POST", { id, action }),
 };
 
 /** Turns any admin API failure into a short, friendly line. */
@@ -70,6 +97,18 @@ export function lanternErrorText(error: unknown): string {
       return "في رسالة أطول من المسموح. قصّريها شوية.";
     case "unknown-placeholder":
       return `${String(error.data.placeholder ?? "{؟}")} مش كلمة متغيّرة معروفة. راجعي الأقواس.`;
+    case "khawater-off":
+      return "خواطر محتاجة DATABASE_URL على السيرفر الأول.";
+    case "invalid-range":
+      return "الآيات دي مش موجودة في السورة.";
+    case "too-many-ayat":
+      return "آية اليوم أقصاها ١٠ آيات.";
+    case "invalid-day":
+      return "اليوم ده مش مظبوط.";
+    case "unknown-reciter":
+      return "القارئ ده مش في القائمة.";
+    case "quran-unavailable":
+      return "مصادر القرآن مش راضية ترد دلوقتي.";
     case "slow-down":
       return `استني ${String(error.data.retryAfter ?? "شوية")} ثانية.`;
     default:
