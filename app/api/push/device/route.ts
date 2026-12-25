@@ -3,7 +3,7 @@ import { pushConfigured } from "@/lib/push/config";
 import { sendToOwnDevice } from "@/lib/push/dispatch";
 import { DEVICE_COOKIE, deviceCookieOptions, forgetDevice, readDeviceId, syncDevice } from "@/lib/push/devices";
 import { welcomeMessage } from "@/lib/push/messages";
-import { deviceLabel, isPushEndpoint, parseBrowserSubscription, parseMajlisChoice } from "@/lib/push/validate";
+import { deviceLabel, isPushEndpoint, parseBrowserSubscription, parseKhawaterChoice, parseMajlisChoice } from "@/lib/push/validate";
 import { clientIp, fail, isSameOrigin, json, rateLimit, readJson } from "@/lib/http";
 
 /**
@@ -25,6 +25,7 @@ export async function POST(request: Request) {
   const { device, created } = await syncDevice({
     subscription,
     majlis: parseMajlisChoice(body.majlis),
+    khawater: parseKhawaterChoice(body.khawater),
     previousEndpoint: previous,
     cookieId: readDeviceId(jar.get(DEVICE_COOKIE)?.value),
     label: deviceLabel(request.headers.get("user-agent")),
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
     welcome = !log ? "failed" : log.sent === 1 ? "sent" : log.removed === 1 ? "gone" : "failed";
   }
 
-  return json({ ok: true, majlis: device.majlis, created, welcome });
+  return json({ ok: true, majlis: device.majlis, khawater: device.khawater !== false, created, welcome });
 }
 
 export async function DELETE(request: Request) {

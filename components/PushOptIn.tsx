@@ -7,38 +7,55 @@ import type { PushDevice } from "@/lib/push/use-push-device";
 import { formatCairoSchedule } from "@/lib/schedule";
 import styles from "./PushOptIn.module.css";
 
+interface Choice {
+  majlis: string[];
+  khawater: boolean;
+}
+
 function MajlisChoice({
   value,
   onChange,
   disabled,
 }: {
-  value: string[];
-  onChange: (next: string[]) => void;
+  value: Choice;
+  onChange: (next: Choice) => void;
   disabled: boolean;
 }) {
   const toggle = (slug: string) =>
-    onChange(value.includes(slug) ? value.filter((item) => item !== slug) : [...value, slug]);
+    onChange({
+      ...value,
+      majlis: value.majlis.includes(slug) ? value.majlis.filter((item) => item !== slug) : [...value.majlis, slug],
+    });
 
   return (
     <fieldset className={styles.choices} disabled={disabled}>
       <legend className={styles.legend}>فكّريني بـ:</legend>
       {majlisCatalog.map((majlis) => (
         <label key={majlis.slug} className={styles.chip}>
-          <input type="checkbox" checked={value.includes(majlis.slug)} onChange={() => toggle(majlis.slug)} />
+          <input type="checkbox" checked={value.majlis.includes(majlis.slug)} onChange={() => toggle(majlis.slug)} />
           <span>
             {majlis.title}
             <small>{formatCairoSchedule(majlis.schedule)}</small>
           </span>
         </label>
       ))}
+      <label className={styles.chip}>
+        <input
+          type="checkbox"
+          checked={value.khawater}
+          onChange={() => onChange({ ...value, khawater: !value.khawater })}
+        />
+        <span>تنبيه بالخواطر الجديدة</span>
+      </label>
     </fieldset>
   );
 }
 
 export function PushOptIn({ push }: { push: PushDevice }) {
-  const [choice, setChoice] = useState<string[] | null>(null);
+  const [choice, setChoice] = useState<Choice | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
-  const selected = choice ?? push.majlis;
+  const selected = choice ?? { majlis: push.majlis, khawater: push.khawater };
+  const nothingPicked = selected.majlis.length === 0 && !selected.khawater;
 
   if (push.environment === "server" || push.phase === "server-off") return null;
 
@@ -63,9 +80,10 @@ export function PushOptIn({ push }: { push: PushDevice }) {
     );
   }
 
-  const saveChoice = (next: string[]) => {
+  const saveChoice = (next: Choice) => {
     setChoice(next);
-    if (push.phase === "on" && next.length > 0) void push.saveMajlis(next).then(() => setChoice(null));
+    const empty = next.majlis.length === 0 && !next.khawater;
+    if (push.phase === "on" && !empty) void push.saveMajlis(next.majlis, next.khawater).then(() => setChoice(null));
   };
 
   return (
@@ -79,8 +97,8 @@ export function PushOptIn({ push }: { push: PushDevice }) {
           </p>
           <p className={styles.copy}>هنفكرك بمواعيد المجالس🤍</p>
           <MajlisChoice value={selected} onChange={saveChoice} disabled={push.busy !== null} />
-          {selected.length === 0 && (
-            <p className={styles.note}>اختاري مجلس واحد على الأقل، أو اقفلي التذكير خالص من تحت.</p>
+          {nothingPicked && (
+            <p className={styles.note}>اختاري حاجة واحدة على الأقل، أو اقفلي التذكير خالص من تحت.</p>
           )}
           {push.notice === "welcome-sent" && (
             <p className={styles.good} role="status">
@@ -143,8 +161,8 @@ export function PushOptIn({ push }: { push: PushDevice }) {
           <button
             className={styles.primary}
             type="button"
-            onClick={() => void push.enable(selected)}
-            disabled={push.busy !== null || push.phase === "checking" || selected.length === 0}
+            onClick={() => void push.enable(selected.majlis, selected.khawater)}
+            disabled={push.busy !== null || push.phase === "checking" || nothingPicked}
           >
             {push.busy === "enable" ? "لحظة..." : push.phase === "checking" ? "بنجهّز..." : "فعّلي التذكير"}
           </button>

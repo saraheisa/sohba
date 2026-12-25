@@ -42,10 +42,15 @@
 }
 
 .close {
-  width: 36px;
-  height: 36px;
-  background: transparent;
-  color: rgb(251 247 238 / 70%);
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(251 247 238 / 35%);
+  background: rgb(251 247 238 / 12%);
+  color: #fbf7ee;
+}
+
+.close:hover {
+  background: rgb(251 247 238 / 22%);
 }
 
 .play:focus-visible,

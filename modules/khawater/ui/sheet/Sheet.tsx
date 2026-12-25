@@ -20,6 +20,12 @@ interface Props {
  */
 export function Sheet({ open, onClose, label, children, centered = false, role = "dialog" }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Kept in a ref: callers pass a new function on every render (every keystroke in a field
+  // inside the sheet), and re-running the effect would move focus away from that field.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +36,7 @@ export function Sheet({ open, onClose, label, children, centered = false, role =
     (focusable ?? panelRef.current)?.focus();
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") closeRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -38,7 +44,7 @@ export function Sheet({ open, onClose, label, children, centered = false, role =
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open || typeof document === "undefined") return null;
 

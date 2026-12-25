@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { pushConfigured } from "@/lib/push/config";
+import { wantsKhawater } from "@/lib/push/devices";
 import { topicFor, sendToDevices } from "@/lib/push/send";
 import { pushStore } from "@/lib/push/store";
 import type { DispatchLog, PushMessage, SendReport } from "@/lib/push/types";
@@ -112,7 +113,8 @@ export function runNotificationJobs(outbox: Outbox, dailyAyat: DailyAyahReposito
         await outbox.restore(jobs);
         throw error;
       }
-      const report = await sendToDevices(devices, khateraMessage(jobs));
+      // Only devices that kept «تنبيه بالخواطر الجديدة» on. Today's ayah still goes to everyone.
+      const report = await sendToDevices(devices.filter(wantsKhawater), khateraMessage(jobs));
       logs.push(await logSend(jobs.length === 1 ? `خاطرة ${jobs[0]!.name}` : `${jobs.length} خواطر`, report));
     }
 

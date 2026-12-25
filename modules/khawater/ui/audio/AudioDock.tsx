@@ -226,7 +226,7 @@ function DockBar() {
           <span />
         </span>
       )}
-      <button type="button" className={styles.close} onClick={stop} aria-label="إغلاق المشغل">
+      <button type="button" className={styles.close} onClick={stop} aria-label="إغلاق المشغل" title="إغلاق">
         <CloseIcon size={18} />
       </button>
     </div>

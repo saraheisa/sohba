@@ -12,9 +12,14 @@
   --header-offset: env(safe-area-inset-top, 0px);
 }
 
-/* Room for the recitation bar while it's showing (see modules/khawater/ui/audio). */
+/* Room for the recitation bar while it's showing (see modules/khawater/ui/audio), so it
+   never covers a page's last buttons. */
 html[data-dock="on"] {
-  --dock-space: 76px;
+  --dock-space: 84px;
+}
+
+html[data-dock="on"] .page-shell {
+  padding-bottom: calc(40px + var(--dock-space));
 }
 
 html[data-header-pinned] {

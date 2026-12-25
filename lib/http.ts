@@ -23,12 +23,14 @@ export async function readJson(request: Request, maxBytes = 8_192): Promise<Reco
 }
 
 /**
- * Browsers always send Origin on fetch POST/DELETE. Requiring it to match our own host
+ * Browsers send Origin (or at least Sec-Fetch-Site) on fetch POST/DELETE. Requiring it to match our own host
  * blocks cross-site requests riding on the visitor's cookies.
  */
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
-  if (!origin) return false;
+  // Some browsers leave Origin off a same-origin request. Sec-Fetch-Site is set by the
+  // browser itself (a page script can't fake it), so it is just as safe to trust.
+  if (!origin) return request.headers.get("sec-fetch-site") === "same-origin";
   const hosts = [request.headers.get("host"), request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()];
   try {
     const originHost = new URL(origin).host;

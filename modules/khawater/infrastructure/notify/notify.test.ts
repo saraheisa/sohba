@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { wantsKhawater } from "@/lib/push/devices";
+import type { DeviceRecord } from "@/lib/push/types";
+import { parseKhawaterChoice } from "@/lib/push/validate";
 import { MemoryOutbox } from "./outbox";
 import { inQuietHours, PushNotifier } from "./push-notifier";
 
@@ -30,5 +33,23 @@ describe("khatera notifications", () => {
     ]);
     await outbox.restore(jobs);
     expect(await outbox.take(1)).toEqual([jobs[0]]);
+  });
+
+  it("sends new khawater only to devices that kept the choice on", () => {
+    const device = (khawater?: boolean): DeviceRecord => ({
+      id: "d",
+      endpoint: "https://push.example/1",
+      keys: { p256dh: "p", auth: "a" },
+      majlis: [],
+      khawater,
+      label: "Chrome",
+      createdAt: "",
+      updatedAt: "",
+    });
+    expect(wantsKhawater(device(undefined))).toBe(true); // saved before the choice existed
+    expect(wantsKhawater(device(true))).toBe(true);
+    expect(wantsKhawater(device(false))).toBe(false);
+    expect(parseKhawaterChoice(false)).toBe(false);
+    expect(parseKhawaterChoice("no")).toBeNull();
   });
 });
