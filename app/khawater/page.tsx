@@ -26,7 +26,7 @@ export default async function KhawaterPage({ searchParams }: { searchParams: Pro
   const initial = await getFeed(khawaterDeps(), { sort });
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-page-shell>
       <div className={styles.column} data-wide>
         <TopBar
           back={{ href: "/", label: "الرئيسية" }}

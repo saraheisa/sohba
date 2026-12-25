@@ -38,7 +38,7 @@ export default async function OnAyahPage({ params }: Props) {
   const track = trackFrom(`ayah:${rangeKey(range)}`, label, reciter.name, ayat);
 
   return (
-    <main className={pages.page}>
+    <main className={pages.page} data-page-shell>
       <div className={pages.column}>
         <TopBar back={{ href: "/khawater", label: "رجوع" }} title={label} />
         <section className={`${styles.ayahCard} ${pages.rise}`}>

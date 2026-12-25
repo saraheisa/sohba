@@ -18,7 +18,7 @@ export default async function NotificationsPage() {
   const items = await listRecentActivity(khawaterDeps());
 
   return (
-    <main className={pages.page}>
+    <main className={pages.page} data-page-shell>
       <div className={pages.column}>
         <TopBar back={{ href: "/khawater", label: "رجوع" }} title="التنبيهات" />
         {items.length === 0 ? (

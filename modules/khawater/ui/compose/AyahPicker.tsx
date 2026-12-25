@@ -147,7 +147,7 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
   const filtered = useMemo(() => findSurahs(filter), [filter]);
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-page-shell>
       <header className={styles.header}>
         <button type="button" className={styles.iconButton} onClick={onClose} aria-label="إغلاق">
           <CloseIcon />

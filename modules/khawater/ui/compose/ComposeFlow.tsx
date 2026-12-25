@@ -131,7 +131,7 @@ export function ComposeFlow({ start, dailyRange, lastName, turnstileSiteKey }: P
   if (step === "done" && published) {
     const pending = published.status === "pending";
     return (
-      <div className={`${styles.screen} ${styles.doneScreen}`}>
+      <div className={`${styles.screen} ${styles.doneScreen}`} data-page-shell>
         <div className={styles.burst} aria-hidden="true">
           {Array.from({ length: 8 }, (_, index) => (
             <span key={index} style={{ rotate: `${index * 45}deg` }} />
@@ -179,7 +179,7 @@ export function ComposeFlow({ start, dailyRange, lastName, turnstileSiteKey }: P
   const length = body.trim().length;
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-page-shell>
       <header className={styles.header}>
         <button type="button" className={styles.iconButton} onClick={() => setStep("pick")} aria-label="رجوع">
           <BackIcon />

@@ -78,7 +78,7 @@ export default async function KhateraPage({ params }: Props) {
   );
 
   return (
-    <main className={pages.page}>
+    <main className={pages.page} data-page-shell>
       <div className={pages.column}>
         <TopBar
           back={{ href: "/khawater", label: "رجوع" }}

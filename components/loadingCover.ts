@@ -10,7 +10,8 @@ export function isRouteContentReady() {
   if (!root) return false;
   if (document.querySelector("template[id^='B:']")) return false;
   if (root.querySelector("[aria-busy='true']")) return false;
-  return Boolean(root.querySelector(".page-shell"));
+  // Pages outside PageFrame (the خواطر screens) mark their root with data-page-shell.
+  return Boolean(root.querySelector(".page-shell, [data-page-shell]"));
 }
 
 export function isModifiedClick(event: MouseEvent) {
