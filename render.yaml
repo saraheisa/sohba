@@ -82,6 +82,8 @@ services:
       # ── ركن الفانوس (/lantern) ── at least 8 characters. Changing it signs admins out.
       - key: NOTIFY_ADMIN_PASSWORD
         sync: false
+      - key: SIJILL_PASSWORD
+        sync: false
       - key: ADMIN_SESSION_SECRET
         generateValue: true
 

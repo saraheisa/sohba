@@ -1,6 +1,6 @@
 /* Shared page frame and buttons for the خواطر screens. */
 .page {
-  min-height: 100dvh;
+  min-height: var(--page-height);
   padding: env(safe-area-inset-top, 0px) 18px calc(28px + var(--dock-space, 0px) + env(safe-area-inset-bottom, 0px));
 }
 

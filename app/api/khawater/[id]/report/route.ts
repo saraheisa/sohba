@@ -11,7 +11,7 @@ export async function POST(request: Request, { params }: Context) {
   if (route instanceof Response) return route;
   return handle(async () => {
     const { reason } = await parseBody(request, z.object({ reason: z.string().max(40) }), 512);
-    await reportKhatera(route.deps, shortIdSchema.parse((await params).id), parseReason(reason), route.ip);
+    await reportKhatera(route.deps, shortIdSchema.parse((await params).id), parseReason(reason), route.ip, route.device);
     return json({ ok: true });
   });
 }

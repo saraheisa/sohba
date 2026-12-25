@@ -4,7 +4,7 @@ import { wantsKhawater } from "@/lib/push/devices";
 import { topicFor, sendToDevices } from "@/lib/push/send";
 import { pushStore } from "@/lib/push/store";
 import type { DispatchLog, PushMessage, SendReport } from "@/lib/push/types";
-import { rangesLabel, toArabicNumber } from "../../domain/ayah-range";
+import { rangeKey, rangesLabel, toArabicNumber } from "../../domain/ayah-range";
 import { shownName } from "../../domain/author";
 import { cairoDayOf, cairoHourOf, type DailyAyah } from "../../domain/daily-ayah";
 import type { Khatera } from "../../domain/khatera";
@@ -79,7 +79,8 @@ function dailyAyahMessage(daily: DailyAyah): PushMessage {
     payload: {
       title: "آية اليوم",
       body: rangesLabel([daily.range]),
-      url: "/",
+      // Straight to writing a khatera on that ayah.
+      url: `/khawater/new?ayah=${rangeKey(daily.range)}`,
       tag: `daily-ayah-${daily.day}`,
       kind: "daily-ayah",
       sentAt: new Date().toISOString(),

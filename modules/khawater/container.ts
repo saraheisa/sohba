@@ -10,6 +10,7 @@ import {
   DrizzleDailyAyahRepository,
   DrizzleKhateraRepository,
   DrizzleSettingsRepository,
+  DrizzleTrailRepository,
 } from "./infrastructure/db/drizzle-repositories";
 import { LanternEventLog } from "./infrastructure/event-log";
 import { NoHumanCheck, TurnstileCheck } from "./infrastructure/human-check/turnstile";
@@ -29,7 +30,7 @@ import { MemoryRateLimiter, UpstashRateLimiter } from "./infrastructure/rate-lim
  */
 interface Shared {
   config: KhawaterConfig;
-  repositories: Pick<KhawaterDeps, "khawater" | "authors" | "dailyAyat" | "settings">;
+  repositories: Pick<KhawaterDeps, "khawater" | "authors" | "dailyAyat" | "settings" | "trail">;
   quran: QuranGateway;
   limiter: RateLimiter;
   outbox: Outbox;
@@ -45,6 +46,7 @@ function buildRepositories(config: KhawaterConfig): Shared["repositories"] {
       authors: new DrizzleAuthorRepository(db),
       dailyAyat: new DrizzleDailyAyahRepository(db),
       settings: new DrizzleSettingsRepository(db),
+      trail: new DrizzleTrailRepository(db),
     };
   }
   const memory = new MemoryKhawaterStore();
@@ -53,6 +55,7 @@ function buildRepositories(config: KhawaterConfig): Shared["repositories"] {
     authors: memory.authorRepository,
     dailyAyat: memory.dailyAyahRepository,
     settings: memory.settingsRepository,
+    trail: memory.trailRepository,
   };
 }
 

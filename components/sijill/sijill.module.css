@@ -1,0 +1,194 @@
+/* «السجل»: second secret page. Same paper-and-gold look as the lantern. */
+.lock,
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1.5px solid #ead9b4;
+  border-radius: 26px;
+  background: #fff;
+}
+
+.lock {
+  align-items: center;
+  border-color: var(--color-gold);
+  text-align: center;
+}
+
+.lockForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 360px);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-olive);
+  font-family: var(--font-heading);
+  font-size: 32px;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #fbeee9;
+  color: #8a3b2a;
+  font-size: 14px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-gold);
+  border-radius: 16px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.primary,
+.quiet {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  border: none;
+  background: var(--color-olive);
+  color: #fff;
+}
+
+.primary:disabled {
+  opacity: 0.5;
+}
+
+.quiet {
+  border: 1.5px solid #ead9b4;
+  background: #fff;
+  color: var(--color-olive);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tools .input {
+  flex: 1 1 220px;
+  width: auto;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 18px;
+  background: #f3ecdd;
+}
+
+.tabs button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabs button[aria-checked="true"] {
+  background: #fff;
+  color: var(--color-olive);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #f0e6d0;
+  text-align: start;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.table th {
+  color: var(--color-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.kind {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: #eef3e6;
+  color: var(--color-olive);
+  font-weight: 700;
+}
+
+.kind[data-kind="report"] {
+  background: #fbeee9;
+  color: #8a3b2a;
+}
+
+.link {
+  color: var(--color-olive);
+  text-underline-offset: 3px;
+}
+
+.tag {
+  padding: 2px 8px;
+  border: 1px solid #ead9b4;
+  border-radius: 10px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  font-family: ui-monospace, monospace;
+  font-size: 12.5px;
+  cursor: pointer;
+}

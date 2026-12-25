@@ -40,6 +40,7 @@ Members write a khatera on one or more ayat, with their name or as «إحدى ا
 - Pages: `/khawater` (swipe deck), `/khawater/new`, `/k/<id>` (one khatera), `/khawater/ayah/<surah:ayah>`, `/khawater/notifications`. The home page shows a خواطر card with today's ayah.
 - Locally nothing extra is needed: without `DATABASE_URL` data stays in memory, ayat come from AlQuran Cloud, and Turnstile is skipped.
 - In production خواطر stays hidden until `DATABASE_URL` is set. The other settings are in `.env.example` and `render.yaml`.
+- `/sijill` is a second secret page, behind its own `SIJILL_PASSWORD`: who posted each khatera and who reported it, with the device (browser and system) and IP address. It reads the `trail` table, which only the server can open.
 - Database: `npm run db:generate` after changing `modules/khawater/infrastructure/db/schema.ts`, `npm run db:migrate` to apply to `DATABASE_URL`. CI applies migrations on pushes to `stage` and `main` when the GitHub environment has a `DATABASE_URL` secret.
 - Tests: `npm test` (Vitest, no network or database). With `TEST_DATABASE_URL` pointing at a throwaway Postgres, the repository tests also run against it (CI does this).
 

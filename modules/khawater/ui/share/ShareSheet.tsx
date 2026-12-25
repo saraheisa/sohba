@@ -4,6 +4,7 @@ import { useState } from "react";
 import { khawaterApi } from "../client-api";
 import { CheckIcon, ShareIcon } from "../icons";
 import { Sheet } from "../sheet/Sheet";
+import { drawKhateraImage, type ImageShape, saveBlob } from "./khatera-image";
 import styles from "./ShareSheet.module.css";
 
 export interface Shareable {
@@ -11,6 +12,8 @@ export interface Shareable {
   name: string;
   label: string;
   ayahPreview: string;
+  /** The khatera itself, for the story and photo pictures. */
+  body: string;
 }
 
 export function shareUrl(shortId: string): string {
@@ -24,6 +27,8 @@ function shareText(item: Shareable): string {
 /** Copy link, WhatsApp, or the phone's own share sheet (Web Share API) where available. */
 export function ShareSheet({ item, onClose }: { item: Shareable | null; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
+  const [making, setMaking] = useState<ImageShape | null>(null);
+  const [imageError, setImageError] = useState(false);
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   if (!item) return null;
@@ -48,6 +53,36 @@ export function ShareSheet({ item, onClose }: { item: Shareable | null; onClose:
       void khawaterApi.share(item.shortId, "native");
     } catch {
       /* she closed the share sheet */
+    }
+  }
+
+  async function picture(shape: ImageShape) {
+    if (!item || making) return;
+    setMaking(shape);
+    setImageError(false);
+    try {
+      const blob = await drawKhateraImage(
+        { label: item.label, ayah: item.ayahPreview, body: item.body, name: item.name, link: url.replace(/^https?:\/\//, "") },
+        shape,
+      );
+      const filename = `khatera-${item.shortId}${shape === "story" ? "-story" : ""}.png`;
+      const file = new File([blob], filename, { type: "image/png" });
+      // A story goes to the phone's share sheet (Instagram, WhatsApp status) where it can.
+      if (shape === "story" && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "خواطر صُحبة" });
+        } catch (error) {
+          if ((error as Error).name === "AbortError") return;
+          saveBlob(blob, filename);
+        }
+      } else {
+        saveBlob(blob, filename);
+      }
+      void khawaterApi.share(item.shortId, shape === "story" ? "story" : "download");
+    } catch {
+      setImageError(true);
+    } finally {
+      setMaking(null);
     }
   }
 
@@ -97,7 +132,30 @@ export function ShareSheet({ item, onClose }: { item: Shareable | null; onClose:
             المزيد
           </button>
         )}
+        <button type="button" className={styles.action} onClick={() => void picture("story")} disabled={making !== null}>
+          <span className={styles.tile} data-tone="story" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <rect x="6" y="2.5" width="12" height="19" rx="3" />
+              <circle cx="12" cy="10" r="2.6" />
+              <path d="M9 16h6" />
+            </svg>
+          </span>
+          {making === "story" ? "لحظة…" : "ستوري"}
+        </button>
+        <button type="button" className={styles.action} onClick={() => void picture("photo")} disabled={making !== null}>
+          <span className={styles.tile} aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3v12M7 10l5 5 5-5M4 19h16" />
+            </svg>
+          </span>
+          {making === "photo" ? "لحظة…" : "حفظ صورة"}
+        </button>
       </div>
+      {imageError && (
+        <p className={styles.error} role="alert">
+          ما قدرناش نعمل الصورة. جرّبي تاني.
+        </p>
+      )}
       <button type="button" className={styles.close} onClick={onClose}>
         إغلاق
       </button>

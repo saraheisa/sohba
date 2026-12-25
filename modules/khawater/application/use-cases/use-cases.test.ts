@@ -6,7 +6,8 @@ import { addLoves, recordShare, reportKhatera } from "./engage";
 import { getModerationQueue, moderate } from "./moderation";
 import { deleteKhatera, editKhatera } from "./own-khatera";
 import { publishKhatera } from "./publish-khatera";
-import { countToday, getFeed, getKhatera, getKhawaterOnAyah } from "./read-khawater";
+import { countToday, getFeed, getKhatera, getKhawaterOnAyah, getNeighbors } from "./read-khawater";
+import { listTrail } from "./trail";
 
 async function codeOf(promise: Promise<unknown>) {
   try {
@@ -62,11 +63,16 @@ describe("publishing", () => {
     expect((await publish(deps, { humanToken: null })).status).toBe("published");
   });
 
-  it("holds a device's first khatera when review is on, without notifying", async () => {
-    const { deps, notifier } = makeDeps();
+  it("publishes first khawater straight away while the review switch is hidden", async () => {
+    const { deps } = makeDeps();
     await updateSettings(deps, { reviewFirstPosts: true });
-    const first = await publish(deps);
-    expect(first.status).toBe("pending");
+    expect((await publish(deps)).status).toBe("published");
+  });
+
+  it("approves a waiting khatera and notifies then", async () => {
+    const { deps, store, notifier, identity } = makeDeps();
+    const { author } = await identity.ensure();
+    const first = await store.create({ shortId: "Pend1234", authorId: author.id, authorName: null, body: BODY, ranges: [sharh], status: "pending" });
     expect(notifier.published).toHaveLength(0);
 
     const queue = await getModerationQueue(deps);
@@ -176,6 +182,33 @@ describe("engaging", () => {
     await moderate(deps, view.id, "ignore");
     expect((await deps.khawater.findById(view.id))?.status).toBe("published");
     expect((await getModerationQueue(deps)).reports).toHaveLength(0);
+  });
+
+  it("keeps who posted and who reported in «السجل»", async () => {
+    const { deps, identity } = makeDeps();
+    const view = await publish(deps, { device: "Safari · iOS" });
+    const poster = identity.current_!.id;
+    identity.as(null);
+    await identity.ensure();
+    await reportKhatera(deps, view.shortId, "duplicate", "2.2.2.2", "Chrome · Android");
+    const rows = await listTrail(deps);
+    expect(rows.map((row) => [row.kind, row.name, row.device, row.ip, row.reason])).toEqual([
+      ["report", null, "Chrome · Android", "2.2.2.2", "duplicate"],
+      ["khatera", "مريم", "Safari · iOS", "1.1.1.1", null],
+    ]);
+    expect(rows[1]!.person).toBe(poster.slice(0, 8));
+    expect(rows[1]!.shortId).toBe(view.shortId);
+  });
+
+  it("opens hidden khawater to the lantern only, and finds neighbours", async () => {
+    const { deps, identity } = makeDeps();
+    const first = await publish(deps);
+    const second = await publish(deps);
+    await moderate(deps, first.id, "hide");
+    identity.as(null);
+    expect(await getKhatera(deps, first.shortId)).toBeNull();
+    expect((await getKhatera(deps, first.shortId, { asAdmin: true }))?.status).toBe("hidden");
+    expect(await getNeighbors(deps, second)).toEqual({ newer: null, older: null });
   });
 
   it("records shares only for known channels", async () => {

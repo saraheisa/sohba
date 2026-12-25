@@ -4,6 +4,7 @@ import type {
   DailyAyahRepository,
   KhateraRepository,
   SettingsRepository,
+  TrailRepository,
 } from "../application/ports/repositories";
 import type { KhateraStatus } from "../domain/khatera";
 import { MemoryKhawaterStore } from "./memory/memory-store";
@@ -18,6 +19,7 @@ interface Repos {
   authors: AuthorRepository;
   dailyAyat: DailyAyahRepository;
   settings: SettingsRepository;
+  trail: TrailRepository;
   reset(): Promise<void>;
   close(): Promise<void>;
 }
@@ -30,6 +32,7 @@ async function memoryRepos(): Promise<Repos> {
     repos.authors = store.authorRepository;
     repos.dailyAyat = store.dailyAyahRepository;
     repos.settings = store.settingsRepository;
+    repos.trail = store.trailRepository;
   };
   bind();
   repos.reset = async () => {
@@ -52,8 +55,9 @@ async function drizzleRepos(url: string): Promise<Repos> {
     authors: new repositories.DrizzleAuthorRepository(db),
     dailyAyat: new repositories.DrizzleDailyAyahRepository(db),
     settings: new repositories.DrizzleSettingsRepository(db),
+    trail: new repositories.DrizzleTrailRepository(db),
     reset: async () => {
-      await client`truncate authors, khawater, khatera_ranges, loves, shares, reports, daily_ayat, app_settings cascade`;
+      await client`truncate authors, khawater, khatera_ranges, loves, shares, reports, trail, daily_ayat, app_settings cascade`;
     },
     close: async () => {
       await client.end();
@@ -148,6 +152,32 @@ describe.each(targets)("repositories (%s)", (_, make) => {
     } while (cursor);
     expect(loved.slice(0, 2)).toEqual([ids[3], ids[1]]);
     expect(new Set(loved).size).toBe(5);
+  });
+
+  it("finds the newer and older published neighbours", async () => {
+    const me = await author();
+    const first = await khatera(me.id);
+    await khatera(me.id, 94, 5, 6, "hidden");
+    const middle = await khatera(me.id);
+    const last = await khatera(me.id);
+    expect(await repos.khawater.neighbors(middle)).toEqual({ newer: last.shortId, older: first.shortId });
+    expect(await repos.khawater.neighbors(last)).toEqual({ newer: null, older: middle.shortId });
+    expect(await repos.khawater.neighbors(first)).toEqual({ newer: middle.shortId, older: null });
+  });
+
+  it("keeps «السجل» entries newest first", async () => {
+    const me = await author();
+    const item = await khatera(me.id);
+    const base = { khateraId: item.id, shortId: item.shortId, label: "الشرح · ٥–٦", authorId: me.id, device: "Chrome · Android", ip: "10.0.0.1" };
+    await repos.trail.add({ ...base, kind: "khatera", name: "مريم", reason: null });
+    await wait(3);
+    await repos.trail.add({ ...base, kind: "report", name: null, reason: "duplicate", authorId: null });
+    const entries = await repos.trail.list(10);
+    expect(entries.map((entry) => [entry.kind, entry.name, entry.reason, entry.authorId])).toEqual([
+      ["report", null, "duplicate", null],
+      ["khatera", "مريم", null, me.id],
+    ]);
+    expect(entries[0]!.createdAt).toBeInstanceOf(Date);
   });
 
   it("filters by ayah overlap", async () => {

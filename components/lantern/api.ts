@@ -100,15 +100,15 @@ export function lanternErrorText(error: unknown): string {
     case "khawater-off":
       return "خواطر محتاجة DATABASE_URL على السيرفر الأول.";
     case "invalid-range":
-      return "الآيات دي مش موجودة في السورة.";
+      return "هذه الآيات غير موجودة في السورة.";
     case "too-many-ayat":
       return "آية اليوم أقصاها ١٠ آيات.";
     case "invalid-day":
-      return "اليوم ده مش مظبوط.";
+      return "هذا اليوم غير صحيح.";
     case "unknown-reciter":
-      return "القارئ ده مش في القائمة.";
+      return "هذا القارئ غير موجود في القائمة.";
     case "quran-unavailable":
-      return "مصادر القرآن مش راضية ترد دلوقتي.";
+      return "مصادر القرآن غير متاحة حاليًا.";
     case "slow-down":
       return `استني ${String(error.data.retryAfter ?? "شوية")} ثانية.`;
     default:

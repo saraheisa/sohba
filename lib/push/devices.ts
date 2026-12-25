@@ -50,7 +50,7 @@ export async function syncDevice(input: SyncInput): Promise<{ device: DeviceReco
     endpoint: input.subscription.endpoint,
     keys: input.subscription.keys,
     majlis: input.majlis ?? existing?.majlis ?? allMajlisSlugs(),
-    khawater: input.khawater ?? existing?.khawater ?? true,
+    khawater: input.khawater ?? existing?.khawater ?? false,
     label: input.label,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
@@ -90,5 +90,5 @@ export async function resolveOwnDevice(cookieId: string | null, endpoint: string
 
 /** Devices that want a push for each new khatera. */
 export function wantsKhawater(device: DeviceRecord): boolean {
-  return device.khawater !== false;
+  return device.khawater === true;
 }

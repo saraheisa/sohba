@@ -334,6 +334,39 @@
   padding-bottom: 90px;
 }
 
+.steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.stepLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: 1.5px solid #eadfc6;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--color-olive);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.stepLink:hover {
+  border-color: var(--color-olive);
+}
+
+.stepLink:active {
+  transform: scale(0.97);
+}
+
 /* ── sheets ─────────────────────────────────────────────── */
 .sheetTitle {
   margin: 4px 0 0;

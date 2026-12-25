@@ -6,6 +6,7 @@ import type { DailyAyah } from "../../domain/daily-ayah";
 import type { Khatera, KhateraStatus } from "../../domain/khatera";
 import { DEFAULT_RECITER_ID } from "../../domain/reciters";
 import type { ReportReason } from "../../domain/report";
+import type { NewTrailEntry, TrailEntry } from "../../domain/trail";
 import type {
   AppSettings,
   AuthorRepository,
@@ -18,6 +19,7 @@ import type {
   Page,
   ReportedKhatera,
   SettingsRepository,
+  TrailRepository,
 } from "../../application/ports/repositories";
 import { decodeCursor, encodeCursor } from "../cursor";
 import * as schema from "./schema";
@@ -155,6 +157,31 @@ export class DrizzleKhateraRepository implements KhateraRepository {
         ? encodeCursor({ value: loved ? Number(last.loveCount) : last.createdAt.getTime(), id: last.id })
         : null;
     return { items: await this.withRanges(pageRows), nextCursor };
+  }
+
+  async neighbors(khatera: Khatera) {
+    const at = sql`${khatera.createdAt.toISOString()}::timestamptz`;
+    const id = sql`${khatera.id}::uuid`;
+    const pick = (after: boolean) =>
+      this.db
+        .select({ shortId: schema.khawater.shortId })
+        .from(schema.khawater)
+        .where(
+          and(
+            eq(schema.khawater.status, "published"),
+            after
+              ? sql`(${schema.khawater.createdAt}, ${schema.khawater.id}) > (${at}, ${id})`
+              : sql`(${schema.khawater.createdAt}, ${schema.khawater.id}) < (${at}, ${id})`,
+          ),
+        )
+        .orderBy(
+          ...(after
+            ? [asc(schema.khawater.createdAt), asc(schema.khawater.id)]
+            : [desc(schema.khawater.createdAt), desc(schema.khawater.id)]),
+        )
+        .limit(1);
+    const [[newer], [older]] = await Promise.all([pick(true), pick(false)]);
+    return { newer: newer?.shortId ?? null, older: older?.shortId ?? null };
   }
 
   async onAyah(range: AyahRange, limit: number) {
@@ -382,5 +409,18 @@ export class DrizzleSettingsRepository implements SettingsRepository {
         .onConflictDoUpdate({ target: schema.appSettings.key, set: { value, updatedAt: new Date() } });
     }
     return this.get();
+  }
+}
+
+export class DrizzleTrailRepository implements TrailRepository {
+  constructor(private readonly db: Database) {}
+
+  async add(entry: NewTrailEntry): Promise<void> {
+    await this.db.insert(schema.trail).values(entry);
+  }
+
+  async list(limit: number): Promise<TrailEntry[]> {
+    const rows = await this.db.select().from(schema.trail).orderBy(desc(schema.trail.createdAt)).limit(limit);
+    return rows.map((row) => ({ ...row, kind: row.kind }));
   }
 }

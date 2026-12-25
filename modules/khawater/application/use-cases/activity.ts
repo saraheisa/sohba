@@ -1,4 +1,4 @@
-import { rangesLabel } from "../../domain/ayah-range";
+import { rangeKey, rangesLabel } from "../../domain/ayah-range";
 import { initialOf, shownName } from "../../domain/author";
 import { addDays, cairoDayOf, cairoMidnight } from "../../domain/daily-ayah";
 import type { KhawaterDeps } from "../deps";
@@ -43,7 +43,7 @@ export async function listRecentActivity(deps: KhawaterDeps): Promise<ActivityIt
       id: `d-${day.day}`,
       kind: "daily-ayah",
       at: (at > now ? cairoMidnight(day.day) : at).toISOString(),
-      href: "/",
+      href: `/khawater/new?ayah=${rangeKey(day.range)}`,
       label: rangesLabel([day.range]),
       name: "",
       initial: "",

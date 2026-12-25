@@ -57,19 +57,35 @@ async function currentDailyRange(deps: KhawaterDeps): Promise<AyahRange | null> 
 }
 
 /** One khatera for its own page, with the ayat and recitation by the chosen reciter. */
-export async function getKhatera(deps: KhawaterDeps, shortId: string): Promise<KhateraWithAyat | null> {
+/**
+ * `asAdmin`: the lantern's report links open hidden and waiting khawater too, so a report
+ * can be read in place before acting on it.
+ */
+export async function getKhatera(
+  deps: KhawaterDeps,
+  shortId: string,
+  options: { asAdmin?: boolean } = {},
+): Promise<KhateraWithAyat | null> {
   if (!isShortId(shortId)) return null;
   const khatera = await deps.khawater.findByShortId(shortId);
   if (!khatera) return null;
   const viewer = await viewerOf(deps, [khatera.id]);
   // Her own pending or hidden khatera stays visible to her, so she isn't left wondering.
   const own = viewer.authorId === khatera.authorId && khatera.status !== "deleted";
-  if (!isVisible(khatera) && !own) return null;
+  const adminView = options.asAdmin === true && khatera.status !== "deleted";
+  if (!isVisible(khatera) && !own && !adminView) return null;
   const settings = await deps.settings.get();
   return {
     ...toView(khatera, viewer),
     ayat: await loadAyat(deps.quran, khatera.ranges, reciterOrDefault(settings.reciterId)),
   };
+}
+
+/** The khawater on either side of this one in the «الأحدث» feed, for previous and next. */
+export async function getNeighbors(deps: KhawaterDeps, khatera: { id: string; status: string }) {
+  if (khatera.status !== "published") return { newer: null, older: null };
+  const found = await deps.khawater.findById(khatera.id);
+  return found ? deps.khawater.neighbors(found) : { newer: null, older: null };
 }
 
 export interface OnAyahResult {

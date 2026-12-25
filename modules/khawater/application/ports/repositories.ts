@@ -3,6 +3,7 @@ import type { Author, AuthorKind } from "../../domain/author";
 import type { DailyAyah } from "../../domain/daily-ayah";
 import type { Khatera, KhateraStatus } from "../../domain/khatera";
 import type { ReportReason } from "../../domain/report";
+import type { NewTrailEntry, TrailEntry } from "../../domain/trail";
 
 export interface NewKhatera {
   shortId: string;
@@ -62,6 +63,8 @@ export interface KhateraRepository {
   addReport(khateraId: string, authorId: string | null, reason: ReportReason): Promise<number>;
   openReports(limit: number): Promise<ReportedKhatera[]>;
   pending(limit: number): Promise<Khatera[]>;
+  /** Short ids of the published khawater just newer and just older, in feed order. */
+  neighbors(khatera: Khatera): Promise<{ newer: string | null; older: string | null }>;
   resolveReports(khateraId: string): Promise<void>;
 }
 
@@ -96,4 +99,11 @@ export interface AppSettings {
 export interface SettingsRepository {
   get(): Promise<AppSettings>;
   set(patch: Partial<AppSettings>): Promise<AppSettings>;
+}
+
+/** «السجل»: the private record of who posted and reported. */
+export interface TrailRepository {
+  add(entry: NewTrailEntry): Promise<void>;
+  /** Newest first. */
+  list(limit: number): Promise<TrailEntry[]>;
 }

@@ -46,7 +46,7 @@ describe("khatera notifications", () => {
       createdAt: "",
       updatedAt: "",
     });
-    expect(wantsKhawater(device(undefined))).toBe(true); // saved before the choice existed
+    expect(wantsKhawater(device(undefined))).toBe(false); // never chose: off
     expect(wantsKhawater(device(true))).toBe(true);
     expect(wantsKhawater(device(false))).toBe(false);
     expect(parseKhawaterChoice(false)).toBe(false);

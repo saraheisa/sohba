@@ -1,7 +1,7 @@
 .screen {
   display: flex;
   width: min(100%, 560px);
-  min-height: 100dvh;
+  min-height: var(--page-height);
   flex-direction: column;
   margin: 0 auto;
   padding-top: env(safe-area-inset-top, 0px);

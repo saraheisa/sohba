@@ -6,7 +6,7 @@ import type { FeedResult } from "../../application/use-cases/read-khawater";
 import type { KhateraWithAyat } from "../../application/views";
 import { errorText, khawaterApi } from "../client-api";
 import { toArabicNumber } from "../format";
-import { PlusIcon } from "../icons";
+import { BackIcon, NextIcon, PlusIcon } from "../icons";
 import { ShareSheet, type Shareable } from "../share/ShareSheet";
 import { KhateraCard } from "./KhateraCard";
 import styles from "./SwipeDeck.module.css";
@@ -30,6 +30,7 @@ function shareable(item: KhateraWithAyat): Shareable {
     name: item.name,
     label: item.label,
     ayahPreview: item.ayat.verses.map((verse) => verse.text).join(" "),
+    body: item.body,
   };
 }
 
@@ -182,7 +183,7 @@ export function SwipeDeck({ initial, initialSort }: Props) {
           </div>
           <div className={styles.pager}>
             <button type="button" className={styles.step} onClick={() => go(-1)} disabled={focus === 0} aria-label="السابقة">
-              ›
+              <BackIcon size={18} />
             </button>
             <span className={styles.dots} aria-hidden="true">
               {dots.map((item, index) => (
@@ -200,7 +201,7 @@ export function SwipeDeck({ initial, initialSort }: Props) {
               disabled={focus >= items.length - 1}
               aria-label="التالية"
             >
-              ‹
+              <NextIcon size={18} />
             </button>
           </div>
           {cursor && (

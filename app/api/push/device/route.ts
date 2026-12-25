@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     welcome = !log ? "failed" : log.sent === 1 ? "sent" : log.removed === 1 ? "gone" : "failed";
   }
 
-  return json({ ok: true, majlis: device.majlis, khawater: device.khawater !== false, created, welcome });
+  return json({ ok: true, majlis: device.majlis, khawater: device.khawater === true, created, welcome });
 }
 
 export async function DELETE(request: Request) {

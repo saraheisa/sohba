@@ -3,7 +3,7 @@
   position: relative;
   display: flex;
   flex: 0 0 min(336px, calc(100vw - 54px));
-  height: min(560px, calc(100dvh - 250px));
+  height: min(560px, calc(var(--page-height) - 190px));
   min-height: 430px;
   flex-direction: column;
   overflow: hidden;

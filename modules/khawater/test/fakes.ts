@@ -113,6 +113,7 @@ export function makeDeps(now = new Date("2026-12-25T10:00:00Z")) {
     authors: store.authorRepository,
     dailyAyat: store.dailyAyahRepository,
     settings: store.settingsRepository,
+    trail: store.trailRepository,
     quran,
     identity,
     limiter,

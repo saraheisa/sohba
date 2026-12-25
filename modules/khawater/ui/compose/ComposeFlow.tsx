@@ -167,6 +167,7 @@ export function ComposeFlow({ start, dailyRange, lastName, turnstileSiteKey }: P
                   name: published.name,
                   label: published.label,
                   ayahPreview: verses.map((verse) => verse.text).join(" "),
+                  body: published.body,
                 }
               : null
           }

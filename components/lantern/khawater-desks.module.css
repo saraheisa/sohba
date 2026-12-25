@@ -145,6 +145,12 @@
   background: #fffdf7;
 }
 
+.reportLink {
+  color: var(--color-olive);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .reportHead {
   display: flex;
   flex-wrap: wrap;

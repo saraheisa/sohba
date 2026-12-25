@@ -1,6 +1,7 @@
 "use client";
 
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { AppSettings } from "@/modules/khawater/application/ports/repositories";
 import type { ModerationQueue } from "@/modules/khawater/application/use-cases/moderation";
 import type { AyatView } from "@/modules/khawater/application/views";
@@ -38,7 +39,7 @@ export function ReciterDesk({ onError }: { onError: OnError }) {
     setNotice("");
     try {
       setSettings((await lanternApi.saveKhawaterSettings({ reciterId })).settings);
-      setNotice("اتحفظ ✓");
+      setNotice("تم الحفظ ✓");
     } catch (error) {
       setNotice(onError(error));
     }
@@ -69,9 +70,9 @@ export function ReciterDesk({ onError }: { onError: OnError }) {
 }
 
 function dayName(day: string, today: string): string {
-  if (day === today) return "النهارده";
-  if (day === addDays(today, 1)) return "بكرة";
-  if (day === addDays(today, -1)) return "امبارح";
+  if (day === today) return "اليوم";
+  if (day === addDays(today, 1)) return "غدًا";
+  if (day === addDays(today, -1)) return "أمس";
   return new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
     new Date(`${day}T12:00:00Z`),
   );
@@ -86,7 +87,10 @@ export function DailyAyahDesk({ onError }: { onError: OnError }) {
   const [surah, setSurah] = useState(94);
   const [from, setFrom] = useState(5);
   const [to, setTo] = useState(6);
-  const [notify, setNotify] = useState(true);
+  // Off until she ticks it: a push to everyone is a choice, not a default.
+  const [notify, setNotify] = useState(false);
+  const [customDay, setCustomDay] = useState(false);
+  const dateInput = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<AyatView | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -139,7 +143,7 @@ export function DailyAyahDesk({ onError }: { onError: OnError }) {
     setFailure("");
     try {
       await lanternApi.saveDailyAyah({ day, range: { surah, from, to }, notify });
-      setNotice(day === today ? "اتحفظت، وهتظهر لكل الصُحبة النهارده" : `اتحفظت لـ${dayName(day, today)}`);
+      setNotice(day === today ? "تم الحفظ، وستظهر لكل الصُحبة اليوم" : `تم الحفظ لـ${dayName(day, today)}`);
       await load();
     } catch (error) {
       setFailure(onError(error));
@@ -159,6 +163,7 @@ export function DailyAyahDesk({ onError }: { onError: OnError }) {
 
   function edit(item: PlannedDay) {
     setDay(item.day);
+    setCustomDay(item.day !== today && item.day !== addDays(today, 1));
     setSurah(item.range.surah);
     setFrom(item.range.from);
     setTo(item.range.to);
@@ -181,16 +186,50 @@ export function DailyAyahDesk({ onError }: { onError: OnError }) {
               role="radio"
               aria-checked={day === choice}
               className={own.day}
-              onClick={() => setDay(choice)}
+              onClick={() => {
+                setDay(choice);
+                setCustomDay(false);
+              }}
             >
               {dayName(choice, today)}
             </button>
           ))}
-          <label className={own.day} data-picker aria-checked={Boolean(day) && !dayChoices.includes(day)}>
-            <span>يوم تاني</span>
-            <input type="date" value={day} min={today} onChange={(event) => setDay(event.target.value)} />
-          </label>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={customDay}
+            className={own.day}
+            onClick={() => {
+              setCustomDay(true);
+              if (dayChoices.includes(day)) setDay(addDays(today, 2));
+              // Open the browser's calendar where it can; the visible field below works everywhere.
+              requestAnimationFrame(() => {
+                const input = dateInput.current;
+                input?.focus();
+                try {
+                  input?.showPicker?.();
+                } catch {
+                  // Safari before 16 and some webviews: typing in the field still works.
+                }
+              });
+            }}
+          >
+            {customDay && day ? dayName(day, today) : "يوم آخر"}
+          </button>
         </div>
+        {customDay && (
+          <label className={styles.field}>
+            التاريخ
+            <input
+              ref={dateInput}
+              className={styles.input}
+              type="date"
+              value={day}
+              min={today}
+              onChange={(event) => event.target.value && setDay(event.target.value)}
+            />
+          </label>
+        )}
         <div className={own.rangeRow}>
           <label className={styles.field}>
             السورة
@@ -251,17 +290,17 @@ export function DailyAyahDesk({ onError }: { onError: OnError }) {
                 className={own.listen}
                 onClick={() => (audio.isCurrent(track.id) ? audio.toggle() : void audio.play(track))}
               >
-                {playing ? "إيقاف" : "اسمعيها قبل ما تحفظي"}
+                {playing ? "إيقاف" : "استمعي إليها قبل الحفظ"}
               </button>
             )}
           </div>
         )}
         <label className={own.check}>
           <input type="checkbox" checked={notify} onChange={(event) => setNotify(event.target.checked)} />
-          إشعار للكل الصبح
+          إرسال إشعار للجميع صباحًا
         </label>
         <button type="submit" className={styles.primary} disabled={!valid || busy || !day}>
-          {busy ? "بنحفظ…" : "احفظي آية اليوم"}
+          {busy ? "جارٍ الحفظ…" : "احفظي آية اليوم"}
         </button>
         {notice && (
           <p className={`${styles.good} ${own.pop}`} role="status">
@@ -277,7 +316,7 @@ export function DailyAyahDesk({ onError }: { onError: OnError }) {
 
       {planned.length > 0 && (
         <div className={own.planned}>
-          <h3 className={own.subTitle}>متجهز</h3>
+          <h3 className={own.subTitle}>المجدولة</h3>
           <ul className={styles.list}>
             {planned.map((item) => (
               <li key={item.day} data-ok="true">
@@ -291,7 +330,7 @@ export function DailyAyahDesk({ onError }: { onError: OnError }) {
                     تعديل
                   </button>
                   <button type="button" className={styles.quiet} onClick={() => void remove(item.day)}>
-                    شيليها
+                    احذفيها
                   </button>
                 </span>
               </li>
@@ -341,14 +380,6 @@ export function ReportsDesk({ onError }: { onError: OnError }) {
     }
   }
 
-  async function toggleReview(on: boolean) {
-    try {
-      const { settings } = await lanternApi.saveKhawaterSettings({ reviewFirstPosts: on });
-      setQueue((current) => (current ? { ...current, reviewFirstPosts: settings.reviewFirstPosts } : current));
-    } catch (error) {
-      setFailure(onError(error));
-    }
-  }
 
   const open = (queue?.reports.length ?? 0) + (queue?.pending.length ?? 0);
 
@@ -362,15 +393,15 @@ export function ReportsDesk({ onError }: { onError: OnError }) {
           {failure}
         </p>
       )}
-      {queue && open === 0 && <p className={styles.note}>مفيش بلاغات. الحمد لله 🌿</p>}
+      {queue && open === 0 && <p className={styles.note}>لا توجد بلاغات. الحمد لله 🌿</p>}
 
       {queue?.pending.map((item) => (
         <article key={item.id} className={own.report}>
           <div className={own.reportHead}>
-            <span>
-              {item.label} · {item.name}
-            </span>
-            <span className={own.tag}>مستنية المراجعة</span>
+            <Link className={own.reportLink} href={`/k/${item.shortId}`} target="_blank">
+              {item.label} · {item.name} ↗
+            </Link>
+            <span className={own.tag}>في انتظار المراجعة</span>
           </div>
           <p className={own.reportText}>{item.body}</p>
           <div className={styles.row}>
@@ -392,9 +423,9 @@ export function ReportsDesk({ onError }: { onError: OnError }) {
       {queue?.reports.map((item) => (
         <article key={item.khatera.id} className={own.report}>
           <div className={own.reportHead}>
-            <span>
-              {item.khatera.label} · {item.khatera.name}
-            </span>
+            <Link className={own.reportLink} href={`/k/${item.khatera.shortId}`} target="_blank">
+              {item.khatera.label} · {item.khatera.name} ↗
+            </Link>
             <span className={own.tag}>
               {Object.entries(item.reasons)
                 .map(([reason, total]) => `${REPORT_REASONS[reason as ReportReason]} ×${toArabicNumber(total ?? 0)}`)
@@ -402,7 +433,7 @@ export function ReportsDesk({ onError }: { onError: OnError }) {
             </span>
           </div>
           <p className={own.reportText}>{item.khatera.body}</p>
-          {item.khatera.status === "hidden" && <p className={styles.fine}>مخفية دلوقتي</p>}
+          {item.khatera.status === "hidden" && <p className={styles.fine}>مخفية حاليًا</p>}
           <div className={styles.row}>
             {(["hide", "delete", "ignore"] as const).map((action) => (
               <button
@@ -419,12 +450,7 @@ export function ReportsDesk({ onError }: { onError: OnError }) {
         </article>
       ))}
 
-      {queue && (
-        <label className={own.check}>
-          <input type="checkbox" checked={queue.reviewFirstPosts} onChange={(event) => void toggleReview(event.target.checked)} />
-          مراجعة أول خاطرة من كل جهاز
-        </label>
-      )}
+      {/* «مراجعة أول خاطرة من كل جهاز» is hidden for now; the setting and its API stay. */}
     </section>
   );
 }

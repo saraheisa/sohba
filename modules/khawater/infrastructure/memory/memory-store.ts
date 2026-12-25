@@ -5,6 +5,7 @@ import type { DailyAyah } from "../../domain/daily-ayah";
 import type { Khatera, KhateraStatus } from "../../domain/khatera";
 import { DEFAULT_RECITER_ID } from "../../domain/reciters";
 import type { ReportReason } from "../../domain/report";
+import type { NewTrailEntry, TrailEntry } from "../../domain/trail";
 import type {
   AppSettings,
   AuthorRepository,
@@ -17,6 +18,7 @@ import type {
   Page,
   ReportedKhatera,
   SettingsRepository,
+  TrailRepository,
 } from "../../application/ports/repositories";
 import { decodeCursor, encodeCursor } from "../cursor";
 
@@ -49,6 +51,7 @@ export class MemoryKhawaterStore implements KhateraRepository, DailyAyahReposito
   private reports: StoredReport[] = [];
   private shares: { khateraId: string; channel: string }[] = [];
   private days = new Map<string, DailyAyah>();
+  private trailEntries: TrailEntry[] = [];
   private settingsValue: AppSettings = { reciterId: DEFAULT_RECITER_ID, reviewFirstPosts: false };
 
   constructor(private readonly now: () => Date = () => new Date()) {}
@@ -101,6 +104,13 @@ export class MemoryKhawaterStore implements KhateraRepository, DailyAyahReposito
       items: pageItems.map(clone),
       nextCursor: items.length > query.limit && last ? encodeCursor({ value: key(last), id: last.id }) : null,
     };
+  }
+
+  async neighbors(khatera: Khatera) {
+    const ordered = this.published().sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id.localeCompare(a.id));
+    const index = ordered.findIndex((item) => item.id === khatera.id);
+    if (index < 0) return { newer: null, older: null };
+    return { newer: ordered[index - 1]?.shortId ?? null, older: ordered[index + 1]?.shortId ?? null };
   }
 
   async onAyah(range: AyahRange, limit: number) {
@@ -248,6 +258,16 @@ export class MemoryKhawaterStore implements KhateraRepository, DailyAyahReposito
   async setSettings(patch: Partial<AppSettings>) {
     this.settingsValue = { ...this.settingsValue, ...patch };
     return { ...this.settingsValue };
+  }
+
+  // ── «السجل» ──────────────────────────────────────────────
+  get trailRepository(): TrailRepository {
+    return {
+      add: async (entry: NewTrailEntry) => {
+        this.trailEntries.unshift({ ...entry, id: randomUUID(), createdAt: this.now() });
+      },
+      list: async (limit: number) => this.trailEntries.slice(0, limit).map((entry) => ({ ...entry })),
+    };
   }
 
   get settingsRepository(): SettingsRepository {

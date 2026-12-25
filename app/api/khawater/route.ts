@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   if (route instanceof Response) return route;
   return handle(async () => {
     const input = await parseBody(request, publishBody);
-    const khatera = await publishKhatera(route.deps, { ...input, ip: route.ip });
+    const khatera = await publishKhatera(route.deps, { ...input, ip: route.ip, device: route.device });
     return json({ ok: true, khatera }, 201);
   });
 }

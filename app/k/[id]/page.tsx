@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { getKhatera } from "@/modules/khawater/application/use-cases/read-khawater";
+import { isAdmin } from "@/lib/admin/session";
+import { getKhatera, getNeighbors } from "@/modules/khawater/application/use-cases/read-khawater";
 import { rangeKey } from "@/modules/khawater/domain/ayah-range";
 import { getSettings } from "@/modules/khawater/application/use-cases/daily-ayah";
 import { reciterOrDefault } from "@/modules/khawater/domain/reciters";
@@ -14,14 +15,17 @@ import { AyahText, ayatLength } from "@/modules/khawater/ui/ayah/AyahText";
 import { DetailMenu, FloatingBar, LoveCard, ShareRow } from "@/modules/khawater/ui/detail/DetailClient";
 import styles from "@/modules/khawater/ui/detail/Detail.module.css";
 import { LONG_AYAH_CHARS, toneFor, whenText } from "@/modules/khawater/ui/format";
-import { Rosette } from "@/modules/khawater/ui/icons";
+import { BackIcon, NextIcon, Rosette } from "@/modules/khawater/ui/icons";
 import { KhawaterOff } from "@/modules/khawater/ui/layout/KhawaterOff";
 import { TopBar } from "@/modules/khawater/ui/layout/TopBar";
 import pages from "@/modules/khawater/ui/layout/pages.module.css";
 
 type Props = { params: Promise<{ id: string }> };
 
-const load = cache(async (id: string) => (isKhawaterEnabled() ? getKhatera(khawaterDeps(), id) : null));
+const load = cache(async (id: string) =>
+  // The lantern's report links open hidden and waiting khawater too.
+  isKhawaterEnabled() ? getKhatera(khawaterDeps(), id, { asAdmin: await isAdmin() }) : null,
+);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const khatera = await load((await params).id);
@@ -43,7 +47,7 @@ export default async function KhateraPage({ params }: Props) {
   const khatera = await load((await params).id);
   if (!khatera) notFound();
 
-  const settings = await getSettings(khawaterDeps());
+  const [settings, neighbors] = await Promise.all([getSettings(khawaterDeps()), getNeighbors(khawaterDeps(), khatera)]);
   const reciter = reciterOrDefault(settings.reciterId);
   const verses = khatera.ayat.verses;
   const long = ayatLength(verses) > LONG_AYAH_CHARS;
@@ -53,6 +57,7 @@ export default async function KhateraPage({ params }: Props) {
     name: khatera.name,
     label: khatera.label,
     ayahPreview: verses.map((verse) => verse.text).join(" "),
+    body: khatera.body,
   };
   const firstRange = khatera.ranges[0]!;
   const credit = khatera.ayat.provider ? `${PROVIDER_CREDIT[khatera.ayat.provider]} · ${reciter.name}` : null;
@@ -73,7 +78,13 @@ export default async function KhateraPage({ params }: Props) {
 
   const waiting = khatera.status !== "published" && (
     <p className={styles.notice} role="status">
-      {khatera.status === "pending" ? "مستنية المراجعة، وهتظهر للكل بعدها" : "الخاطرة دي مخفية دلوقتي"}
+      {khatera.status === "pending"
+        ? khatera.isOwner
+          ? "مستنية المراجعة، وهتظهر للكل بعدها"
+          : "في انتظار المراجعة، ولا تظهر للصُحبة"
+        : khatera.isOwner
+          ? "الخاطرة دي مخفية دلوقتي"
+          : "مخفية عن الصُحبة حاليًا"}
     </p>
   );
 
@@ -139,6 +150,27 @@ export default async function KhateraPage({ params }: Props) {
             <ShareRow item={shareable} />
             {credit && <p className={styles.credit}>{credit}</p>}
           </>
+        )}
+
+        {(neighbors.newer || neighbors.older) && (
+          <nav className={styles.steps} aria-label="خواطر أخرى">
+            {neighbors.newer ? (
+              <Link className={styles.stepLink} href={`/k/${neighbors.newer}`} transitionTypes={["nav-back"]} rel="prev">
+                <BackIcon size={18} />
+                السابقة
+              </Link>
+            ) : (
+              <span />
+            )}
+            {neighbors.older ? (
+              <Link className={styles.stepLink} href={`/k/${neighbors.older}`} transitionTypes={["nav-forward"]} rel="next">
+                التالية
+                <NextIcon size={18} />
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
         )}
 
         <nav className={styles.cta} aria-label="خواطر صُحبة">

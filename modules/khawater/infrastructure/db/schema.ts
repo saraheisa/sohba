@@ -153,3 +153,24 @@ export const appSettings = pgTable("app_settings", {
   value: jsonb("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** «السجل»: private record of who posted and reported, read only by the second secret page. */
+export const trail = pgTable(
+  "trail",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind", { enum: ["khatera", "report"] }).notNull(),
+    khateraId: uuid("khatera_id")
+      .notNull()
+      .references(() => khawater.id, { onDelete: "cascade" }),
+    shortId: text("short_id").notNull(),
+    label: text("label").notNull(),
+    authorId: uuid("author_id").references(() => authors.id, { onDelete: "set null" }),
+    name: text("name"),
+    device: text("device").notNull(),
+    ip: text("ip").notNull(),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("trail_created_idx").on(table.createdAt)],
+);

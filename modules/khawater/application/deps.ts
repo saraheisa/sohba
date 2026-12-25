@@ -3,6 +3,7 @@ import type {
   DailyAyahRepository,
   KhateraRepository,
   SettingsRepository,
+  TrailRepository,
 } from "./ports/repositories";
 import type {
   Clock,
@@ -21,6 +22,7 @@ export interface KhawaterDeps {
   authors: AuthorRepository;
   dailyAyat: DailyAyahRepository;
   settings: SettingsRepository;
+  trail: TrailRepository;
   quran: QuranGateway;
   identity: IdentityProvider;
   limiter: RateLimiter;

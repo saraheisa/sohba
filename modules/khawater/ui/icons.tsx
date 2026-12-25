@@ -28,6 +28,13 @@ export const BackIcon = (props: IconProps) => (
   </Stroke>
 );
 
+/** Points left: «التالية» in a right-to-left page. BackIcon is its mirror. */
+export const NextIcon = (props: IconProps) => (
+  <Stroke {...props}>
+    <path d="M15 6l-6 6 6 6" />
+  </Stroke>
+);
+
 export const PlusIcon = (props: IconProps) => (
   <Stroke strokeWidth={2.2} {...props}>
     <path d="M12 5v14M5 12h14" />

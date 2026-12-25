@@ -27,7 +27,7 @@ export interface DeviceRecord extends BrowserSubscription {
   id: string;
   /** Majlis slugs this device wants reminders for. */
   majlis: string[];
-  /** Wants a push for each new khatera. Missing on devices saved before the choice existed: treat as yes. */
+  /** Wants a push for each new khatera. Off unless she ticks it; missing means off. */
   khawater?: boolean;
   /** Short human label such as "Chrome · macOS". Never the raw user agent. */
   label: string;

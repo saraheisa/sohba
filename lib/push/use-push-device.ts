@@ -53,7 +53,7 @@ function rememberChoice(choice: string[]): void {
   }
 }
 
-/** Same idea for the new-khawater switch. Missing means yes. */
+/** Same idea for the new-khawater switch. Missing means off. */
 const KHAWATER_KEY = "sohba-push-khawater";
 
 function savedKhawater(): boolean | undefined {
@@ -88,7 +88,7 @@ export function usePushDevice() {
   const [phase, setPhase] = useState<PushPhase>("checking");
   const [busy, setBusy] = useState<PushBusy>(null);
   const [majlis, setMajlis] = useState<string[]>(allSlugs);
-  const [khawater, setKhawater] = useState(true);
+  const [khawater, setKhawater] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<PushNotice>(null);
   const [received, setReceived] = useState<ReceivedPush | null>(null);
@@ -129,7 +129,7 @@ export function usePushDevice() {
           subscription.current = null;
           if (!cancelled) {
             setMajlis(savedChoice() ?? allSlugs);
-            setKhawater(savedKhawater() ?? true);
+            setKhawater(savedKhawater() ?? false);
             setPhase(permission === "denied" ? "denied" : "off");
           }
           return;
