@@ -221,7 +221,7 @@ describe("engaging", () => {
 });
 
 describe("today's ayah", () => {
-  it("shows today's, or the latest earlier one, with the reciter saved at the time", async () => {
+  it("shows today's, or the latest earlier one, with the reciter chosen now", async () => {
     const { deps, setNow } = makeDeps();
     await updateSettings(deps, { reciterId: "husary" });
     await setDailyAyah(deps, { day: "2026-12-24", range: sharh, notify: true });
@@ -229,7 +229,7 @@ describe("today's ayah", () => {
 
     const carried = await getDailyAyah(deps);
     expect(carried?.carriedOver).toBe(true);
-    expect(carried?.reciter.id).toBe("husary");
+    expect(carried?.reciter.id).toBe("alafasy"); // a reciter change shows right away
     expect(carried?.ayat.verses).toHaveLength(2);
 
     await setDailyAyah(deps, { day: "2026-12-25", range: { surah: 2, from: 255, to: 255 }, notify: false });

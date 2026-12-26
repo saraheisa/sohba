@@ -49,7 +49,9 @@ export class AlQuranCloudGateway implements QuranGateway {
         surah: range.surah,
         ayah: ayah.numberInSurah,
         text: ayah.text,
-        audio: options.reciter ? { url: alquranAudioUrl(options.reciter.alquranEdition, ayah.number), segments: [] } : undefined,
+        audio: options.reciter?.alquranEdition
+          ? { url: alquranAudioUrl(options.reciter.alquranEdition, ayah.number), segments: [] }
+          : undefined,
       }));
     if (verses.length !== range.to - range.from + 1) {
       throw new ProviderError("alquran-cloud", 0, `expected ${range.to - range.from + 1} verses, got ${verses.length}`);

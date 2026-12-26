@@ -7,10 +7,26 @@ import type { Verse } from "../../domain/verse";
 import { errorText, khawaterApi } from "../client-api";
 import { toArabicNumber } from "../format";
 import { CloseIcon, SearchIcon } from "../icons";
-import { Sheet } from "../sheet/Sheet";
 import styles from "./Compose.module.css";
 
 const CHUNK = 50;
+
+/** The word and ayah search is hidden for now; flip to bring it back. */
+const SEARCH_ENABLED = false;
+
+function ChevronDown() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+function ayatOf(range: AyahRange): number[] {
+  const list: number[] = [];
+  for (let ayah = range.from; ayah <= range.to; ayah += 1) list.push(ayah);
+  return list;
+}
 
 interface Props {
   initial: AyahRange[];
@@ -46,12 +62,13 @@ function parseQuery(query: string): { surah: number; ayah?: number } | null {
 export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
   const first = initial[0];
   const [surah, setSurah] = useState(first?.surah ?? dailyRange?.surah ?? 1);
-  const [selected, setSelected] = useState<number[]>(
-    () => initial.filter((range) => range.surah === first?.surah).flatMap((range) => {
-      const list: number[] = [];
-      for (let ayah = range.from; ayah <= range.to; ayah += 1) list.push(ayah);
-      return list;
-    }),
+  // A fresh khatera starts on today's ayah, already chosen.
+  const [selected, setSelected] = useState<number[]>(() =>
+    first
+      ? initial.filter((range) => range.surah === first.surah).flatMap(ayatOf)
+      : dailyRange
+        ? ayatOf(dailyRange)
+        : [],
   );
   // Tagged with their surah, so a surah switch never shows the previous surah's ayat.
   const [loaded, setLoaded] = useState<{ surah: number; verses: Verse[] }>({ surah: 0, verses: [] });
@@ -59,8 +76,6 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Verse[] | null>(null);
-  const [surahList, setSurahList] = useState(false);
-  const [filter, setFilter] = useState("");
   const info = getSurah(surah)!;
 
   const loadChunk = useCallback(async (number: number, from: number, replace = false) => {
@@ -111,7 +126,6 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
   const lastLoaded = verses[verses.length - 1]?.ayah ?? 0;
 
   function chooseSurah(number: number, ayah?: number) {
-    setSurahList(false);
     setResults(null);
     if (number !== surah) {
       setSelected(ayah ? [ayah] : []);
@@ -144,7 +158,11 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
   }
 
   const ranges = useMemo(() => rangesFromAyat(surah, selected), [selected, surah]);
-  const filtered = useMemo(() => findSurahs(filter), [filter]);
+  const onDaily =
+    dailyRange !== null &&
+    dailyRange.surah === surah &&
+    selected.length === ayatOf(dailyRange).length &&
+    ayatOf(dailyRange).every((ayah) => selected.includes(ayah));
 
   return (
     <div className={styles.screen} data-page-shell>
@@ -157,50 +175,56 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
       </header>
 
       <div className={styles.pickerTop}>
-        <form
-          className={styles.search}
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void search();
-          }}
-        >
-          <SearchIcon size={18} />
-          <input
-            type="search"
-            enterKeyHint="search"
-            aria-label="بحث في القرآن"
-            placeholder="سورة، رقم آية، أو كلمة… مثلا: يسرا"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              if (!event.target.value) setResults(null);
-            }}
-          />
-        </form>
-        <div className={styles.chips}>
-          <button type="button" className={styles.chip} aria-pressed={!results} onClick={() => setResults(null)}>
-            {info.name} · {toArabicNumber(info.ayahCount)} {info.ayahCount <= 10 ? "آيات" : "آية"}
-          </button>
+        <div className={styles.surahBar}>
+          <label className={styles.surahPick}>
+            <span className={styles.srOnly}>السورة</span>
+            <select value={surah} onChange={(event) => chooseSurah(Number(event.target.value))}>
+              {SURAHS.map((item) => (
+                <option key={item.number} value={item.number}>
+                  {toArabicNumber(item.number)}. {item.name} · {toArabicNumber(item.ayahCount)} {item.ayahCount <= 10 ? "آيات" : "آية"}
+                </option>
+              ))}
+            </select>
+            <ChevronDown />
+          </label>
           {dailyRange && (
             <button
               type="button"
               className={styles.chip}
+              aria-pressed={onDaily}
               onClick={() => {
-                const list: number[] = [];
-                for (let ayah = dailyRange.from; ayah <= dailyRange.to; ayah += 1) list.push(ayah);
                 setResults(null);
-                setSelected(list);
+                setSelected(ayatOf(dailyRange));
                 if (dailyRange.surah !== surah) setSurah(dailyRange.surah);
               }}
             >
               آية اليوم
             </button>
           )}
-          <button type="button" className={styles.chip} onClick={() => setSurahList(true)}>
-            كل السور
-          </button>
         </div>
+        {SEARCH_ENABLED && (
+          <form
+            className={styles.search}
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void search();
+            }}
+          >
+            <SearchIcon size={18} />
+            <input
+              type="search"
+              enterKeyHint="search"
+              aria-label="بحث في القرآن"
+              placeholder="سورة، رقم آية، أو كلمة… مثلا: يسرا"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                if (!event.target.value) setResults(null);
+              }}
+            />
+          </form>
+        )}
       </div>
 
       {results ? (
@@ -269,27 +293,6 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
         </button>
       </footer>
 
-      <Sheet open={surahList} onClose={() => setSurahList(false)} label="كل السور">
-        <input
-          className={styles.filter}
-          type="search"
-          placeholder="اسم السورة"
-          aria-label="اسم السورة"
-          value={filter}
-          onChange={(event) => setFilter(event.target.value)}
-        />
-        <ol className={styles.surahList}>
-          {(filter ? filtered : SURAHS).map((item) => (
-            <li key={item.number}>
-              <button type="button" className={styles.surahRow} aria-current={item.number === surah} onClick={() => chooseSurah(item.number)}>
-                <span className={styles.badge}>{toArabicNumber(item.number)}</span>
-                <span>{item.name}</span>
-                <small>{toArabicNumber(item.ayahCount)}</small>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </Sheet>
     </div>
   );
 }

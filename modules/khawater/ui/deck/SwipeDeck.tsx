@@ -45,6 +45,11 @@ export function SwipeDeck({ initial, initialSort }: Props) {
   const [cursor, setCursor] = useState(initial.nextCursor);
   const [focus, setFocus] = useState(0);
   const [loading, setLoading] = useState(false);
+  // Switching tabs: the shown cards fade out, and the new set fades in once, with no skeleton
+  // flash and no re-dealing of every card.
+  const [switching, setSwitching] = useState(false);
+  const [round, setRound] = useState(0);
+  const shown = useRef(initial.items.length);
   const [error, setError] = useState("");
   const [sharing, setSharing] = useState<Shareable | null>(null);
   const deckRef = useRef<HTMLDivElement>(null);
@@ -53,21 +58,27 @@ export function SwipeDeck({ initial, initialSort }: Props) {
 
   const load = useCallback(async (nextSort: DeckSort, after: string | null) => {
     if (after) loadingMore.current = true;
+    else if (shown.current > 0) setSwitching(true);
     else setLoading(true);
     setError("");
     try {
       const page = await khawaterApi.feed(nextSort, after);
-      setItems((current) => (after ? [...current, ...page.items] : page.items));
+      setItems((current) => {
+        const next = after ? [...current, ...page.items] : page.items;
+        shown.current = next.length;
+        return next;
+      });
       setCursor(page.nextCursor);
       if (!after) {
         setFocus(0);
-        deckRef.current?.scrollTo({ left: 0 });
+        setRound((value) => value + 1);
       }
     } catch (failure) {
       setError(errorText(failure));
     } finally {
       loadingMore.current = false;
       setLoading(false);
+      setSwitching(false);
     }
   }, []);
 
@@ -128,6 +139,7 @@ export function SwipeDeck({ initial, initialSort }: Props) {
         ))}
       </nav>
 
+      <div key={round} className={styles.stage} data-switching={switching} data-quiet={round > 0}>
       {loading ? (
         <div className={styles.skeleton} aria-busy="true" aria-label="بيحمّل">
           <div className={styles.skPanel} />
@@ -211,6 +223,8 @@ export function SwipeDeck({ initial, initialSort }: Props) {
           )}
         </>
       )}
+
+      </div>
 
       {error && (
         <div className={styles.toast} role="status">

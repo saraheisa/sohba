@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { SijillDesks } from "@/components/sijill/SijillDesks";
 import { SijillLeave, SijillLock } from "@/components/sijill/SijillLock";
 import { SijillTable } from "@/components/sijill/SijillTable";
 import styles from "@/components/sijill/sijill.module.css";
@@ -26,8 +27,16 @@ export default async function SijillPage() {
               <h1 className={styles.title}>السجل</h1>
               <SijillLeave />
             </header>
-            <p className={styles.note}>آخر ٢٠٠ عملية: من نشر خاطرة ومن أبلغ عنها، مع الجهاز وعنوان IP.</p>
-            {isKhawaterEnabled() ? <SijillTable rows={await listTrail(khawaterDeps())} /> : <p className={styles.note}>خواطر غير مفعّلة.</p>}
+            {isKhawaterEnabled() ? (
+              <>
+                <SijillDesks />
+                <h2 className={styles.subtitle}>من نشر ومن أبلغ</h2>
+                <p className={styles.note}>آخر ٢٠٠ عملية، مع الجهاز وعنوان IP.</p>
+                <SijillTable rows={await listTrail(khawaterDeps())} />
+              </>
+            ) : (
+              <p className={styles.note}>خواطر غير مفعّلة.</p>
+            )}
           </>
         ) : (
           <SijillLock configured={sijill.configured()} />

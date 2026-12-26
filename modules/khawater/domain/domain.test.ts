@@ -122,7 +122,7 @@ describe("cairo days", () => {
 
 describe("reciters", () => {
   it("falls back to the default reciter", () => {
-    expect(reciterOrDefault("nobody").id).toBe("alafasy");
+    expect(reciterOrDefault("nobody").id).toBe("husary");
     expect(new Set(RECITERS.map((reciter) => reciter.id)).size).toBe(RECITERS.length);
   });
 });

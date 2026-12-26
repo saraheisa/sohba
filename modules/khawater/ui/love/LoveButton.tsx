@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { HeartIcon, SolidHeart } from "../icons";
 import { khawaterApi } from "../client-api";
 import { toArabicNumber } from "../format";
@@ -34,7 +35,10 @@ interface Props {
 export function LoveButton({ shortId, count, mine, variant = "card", onCount }: Props) {
   const [total, setTotal] = useState(count);
   const [own, setOwn] = useState(mine);
-  const [bursts, setBursts] = useState<number[]>([]);
+  // Each heart flies in a fixed layer over the page, from where the button is, so the
+  // hearts never widen the page or a scrolling deck (which made the page jump).
+  const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const button = useRef<HTMLButtonElement>(null);
   const pending = useRef(0);
   const quietTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstPendingAt = useRef(0);
@@ -75,7 +79,11 @@ export function LoveButton({ shortId, count, mine, variant = "card", onCount }: 
 
   function tap() {
     const id = (serial.current += 1);
-    setBursts((list) => [...list.slice(-5), id]);
+    const rect = button.current?.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : 0;
+    const y = rect ? rect.top + rect.height / 2 : 0;
+    setBursts((list) => [...list.slice(-5), { id, x, y }]);
+    setTimeout(() => setBursts((list) => list.filter((burst) => burst.id !== id)), 1_600);
     const next = total + 1;
     setTotal(next);
     onCount?.(next);
@@ -91,6 +99,7 @@ export function LoveButton({ shortId, count, mine, variant = "card", onCount }: 
   return (
     <span className={styles.wrap}>
       <button
+        ref={button}
         type="button"
         className={`${styles.button} ${styles[variant]}`}
         data-on={filled}
@@ -100,16 +109,22 @@ export function LoveButton({ shortId, count, mine, variant = "card", onCount }: 
         <HeartIcon size={variant === "big" ? 30 : 20} filled={filled} />
         {variant !== "big" && <span>{toArabicNumber(total)}</span>}
       </button>
-      {bursts.map((id) => {
-        const { dx, r } = drift[id % drift.length]!;
-        return (
-          <SolidHeart
-            key={id}
-            className={styles.flying}
-            style={{ "--dx": `${dx}px`, "--r": `${r}deg` } as CSSProperties}
-          />
-        );
-      })}
+      {bursts.length > 0 &&
+        createPortal(
+          <span className={styles.sky} aria-hidden="true">
+            {bursts.map(({ id, x, y }) => {
+              const { dx, r } = drift[id % drift.length]!;
+              return (
+                <SolidHeart
+                  key={id}
+                  className={styles.flying}
+                  style={{ left: x, top: y, "--dx": `${dx}px`, "--r": `${r}deg` } as CSSProperties}
+                />
+              );
+            })}
+          </span>,
+          document.body,
+        )}
     </span>
   );
 }

@@ -37,6 +37,13 @@
   font-size: 32px;
 }
 
+.subtitle {
+  margin: 12px 0 0;
+  color: var(--color-olive);
+  font-family: var(--font-heading);
+  font-size: 24px;
+}
+
 .note {
   margin: 0;
   color: var(--color-muted);

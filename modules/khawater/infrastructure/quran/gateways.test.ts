@@ -116,6 +116,10 @@ describe("AlQuran Cloud gateway", () => {
     expect(result.provider).toBe("alquran-cloud");
     expect(result.verses[1]!.audio?.url).toBe(alquranAudioUrl("ar.alafasy", 6130));
     expect(alquranAudioUrl("ar.alafasy", 6130)).toBe("https://cdn.islamic.network/quran/audio/128/ar.alafasy/6130.mp3");
+
+    // A Quran.com-only reciter: the ayat still come back, with no audio in another voice.
+    const ghamdi = await new AlQuranCloudGateway(fetcher).getVerses({ surah: 94, from: 5, to: 6 }, { reciter: getReciter("ghamdi")! });
+    expect(ghamdi.verses.map((verse) => verse.audio)).toEqual([undefined, undefined]);
   });
 
   it("returns no results when search finds nothing", async () => {

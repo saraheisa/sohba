@@ -17,7 +17,8 @@ export interface DailyAyahView {
 }
 
 async function present(deps: KhawaterDeps, value: DailyAyah, today: string): Promise<DailyAyahView> {
-  const reciter = reciterOrDefault(value.reciterId);
+  // Always the reciter chosen now, so a change in «السجل» shows on the next page load.
+  const reciter = reciterOrDefault((await deps.settings.get()).reciterId);
   return {
     day: value.day,
     carriedOver: value.day !== today,
@@ -41,7 +42,7 @@ export interface SetDailyAyahInput {
   notify: boolean;
 }
 
-/** Admin only. The reciter is copied from settings, so past days keep the voice they had. */
+/** Admin only. The reciter is noted with the day for the record; playback uses the current one. */
 export async function setDailyAyah(deps: KhawaterDeps, input: SetDailyAyahInput): Promise<DailyAyah> {
   const day = validateDay(input.day);
   const range = validateRange(input.range);

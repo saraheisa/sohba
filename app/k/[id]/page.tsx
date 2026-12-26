@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { isAdmin } from "@/lib/admin/session";
+import { sijill } from "@/lib/admin/sijill";
 import { getKhatera, getNeighbors } from "@/modules/khawater/application/use-cases/read-khawater";
 import { rangeKey } from "@/modules/khawater/domain/ayah-range";
 import { getSettings } from "@/modules/khawater/application/use-cases/daily-ayah";
@@ -23,8 +24,10 @@ import pages from "@/modules/khawater/ui/layout/pages.module.css";
 type Props = { params: Promise<{ id: string }> };
 
 const load = cache(async (id: string) =>
-  // The lantern's report links open hidden and waiting khawater too.
-  isKhawaterEnabled() ? getKhatera(khawaterDeps(), id, { asAdmin: await isAdmin() }) : null,
+  // Report links in «السجل» (and the lantern) open hidden and waiting khawater too.
+  isKhawaterEnabled()
+    ? getKhatera(khawaterDeps(), id, { asAdmin: (await sijill.isUnlocked()) || (await isAdmin()) })
+    : null,
 );
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

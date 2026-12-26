@@ -237,8 +237,8 @@ describe.each(targets)("repositories (%s)", (_, make) => {
     await repos.dailyAyat.remove("2026-12-26");
     expect(await repos.dailyAyat.get("2026-12-26")).toBeNull();
 
-    expect(await repos.settings.get()).toEqual({ reciterId: "alafasy", reviewFirstPosts: false });
-    expect(await repos.settings.set({ reviewFirstPosts: true })).toEqual({ reciterId: "alafasy", reviewFirstPosts: true });
+    expect(await repos.settings.get()).toEqual({ reciterId: "husary", reviewFirstPosts: false });
+    expect(await repos.settings.set({ reviewFirstPosts: true })).toEqual({ reciterId: "husary", reviewFirstPosts: true });
     expect((await repos.settings.set({ reciterId: "minshawi" })).reciterId).toBe("minshawi");
   });
 });

@@ -42,6 +42,48 @@
   outline-offset: 2px;
 }
 
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.stage[data-quiet="true"] {
+  animation: stage-in 360ms var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
+}
+
+.stage[data-switching="true"] {
+  opacity: 0.25;
+  transform: translateY(6px);
+}
+
+/* After a tab switch the new cards come in as one, not dealt one by one. */
+.stage[data-quiet="true"] .deck > * {
+  animation: none;
+}
+
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .stage[data-quiet="true"] {
+    animation: none;
+    transition: none;
+  }
+}
+
 .deck {
   display: flex;
   gap: 12px;

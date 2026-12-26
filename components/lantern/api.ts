@@ -57,18 +57,18 @@ export const lanternApi = {
 
   // ── خواطر ──
   khawaterSettings: () =>
-    request<{ settings: AppSettings; reciters: { id: string; name: string }[] }>("/api/lantern/khawater/settings"),
+    request<{ settings: AppSettings; reciters: { id: string; name: string }[] }>("/api/sijill/settings"),
   saveKhawaterSettings: (patch: Partial<AppSettings>) =>
-    request<{ settings: AppSettings }>("/api/lantern/khawater/settings", "PUT", patch),
+    request<{ settings: AppSettings }>("/api/sijill/settings", "PUT", patch),
   dailyAyat: () => request<{ today: string; items: PlannedDay[] }>("/api/lantern/khawater/daily-ayah"),
   previewAyat: (range: string) =>
     request<{ ayat: AyatView }>(`/api/lantern/khawater/daily-ayah?${new URLSearchParams({ preview: range })}`),
   saveDailyAyah: (body: { day: string; range: AyahRange; notify: boolean }) =>
     request<{ saved: PlannedDay }>("/api/lantern/khawater/daily-ayah", "POST", body),
   removeDailyAyah: (day: string) => request<{ ok: boolean }>("/api/lantern/khawater/daily-ayah", "DELETE", { day }),
-  reports: () => request<ModerationQueue>("/api/lantern/khawater/reports"),
+  reports: () => request<ModerationQueue>("/api/sijill/reports"),
   moderate: (id: string, action: ModerationAction) =>
-    request<ModerationQueue>("/api/lantern/khawater/reports", "POST", { id, action }),
+    request<ModerationQueue>("/api/sijill/reports", "POST", { id, action }),
 };
 
 /** Turns any admin API failure into a short, friendly line. */
