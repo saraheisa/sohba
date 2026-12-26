@@ -94,6 +94,7 @@ export function PushOptInPopup() {
             aria-labelledby="push-opt-in"
             onClick={(event) => event.stopPropagation()}
           >
+            <span className={styles.handle} aria-hidden="true" />
             <button ref={closeRef} className={styles.close} type="button" onClick={close} aria-label="إغلاق">
               ×
             </button>

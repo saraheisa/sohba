@@ -47,39 +47,33 @@
   flex-direction: column;
   gap: 8px;
   transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+    opacity 200ms ease,
+    transform 200ms ease;
 }
 
-.stage[data-quiet="true"] {
-  animation: stage-in 360ms var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
-}
-
+/* The shown cards step back while the next set is fetched; the new set is then dealt in. */
 .stage[data-switching="true"] {
-  opacity: 0.25;
-  transform: translateY(6px);
+  opacity: 0;
+  transform: translateX(24px) scale(0.98);
 }
 
-/* After a tab switch the new cards come in as one, not dealt one by one. */
-.stage[data-quiet="true"] .deck > * {
-  animation: none;
+/* Coming back to the list from another خواطر page, the cards land softly instead of being
+   dealt from nothing, so the screen never looks empty. Tab switches still deal them. */
+:global([data-soft]) .stage[data-first="true"] .deck > * {
+  animation-name: deal-soft;
+  animation-duration: 420ms;
+  animation-delay: 0ms;
 }
 
-@keyframes stage-in {
+@keyframes deal-soft {
   from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    opacity: 0.5;
+    transform: translateY(10px) scale(0.98);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage,
-  .stage[data-quiet="true"] {
-    animation: none;
+  .stage {
     transition: none;
   }
 }

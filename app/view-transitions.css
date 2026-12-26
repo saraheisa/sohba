@@ -18,3 +18,49 @@
     animation: none;
   }
 }
+
+/*
+ * Moving between خواطر pages: the current page stays until the next is ready, then the new one
+ * glides in from a half-visible start, so the screen is never empty. Next comes in from the
+ * left (Arabic reads right to left), previous from the right.
+ */
+.page-glide {
+  animation: page-glide 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-next {
+  animation: page-from-left 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-prev {
+  animation: page-from-right 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-glide {
+  from {
+    opacity: 0.55;
+    translate: 0 10px;
+  }
+}
+
+@keyframes page-from-left {
+  from {
+    opacity: 0.5;
+    translate: -48px 0;
+  }
+}
+
+@keyframes page-from-right {
+  from {
+    opacity: 0.5;
+    translate: 48px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-glide,
+  .page-next,
+  .page-prev {
+    animation: none;
+  }
+}

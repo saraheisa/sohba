@@ -39,14 +39,17 @@ function shareable(item: KhateraWithAyat): Shareable {
  * card is worked out from the scroll position and drives the side cards' fade and tilt.
  * Wide screens get the same cards as a grid (pure CSS). More cards load near the end.
  */
+const SLOW_SWITCH_MS = 450;
+const FADE_OUT_MS = 200;
+
 export function SwipeDeck({ initial, initialSort }: Props) {
   const [sort, setSort] = useState<DeckSort>(initialSort);
   const [items, setItems] = useState(initial.items);
   const [cursor, setCursor] = useState(initial.nextCursor);
   const [focus, setFocus] = useState(0);
   const [loading, setLoading] = useState(false);
-  // Switching tabs: the shown cards fade out, and the new set fades in once, with no skeleton
-  // flash and no re-dealing of every card.
+  // Switching tabs: the shown cards fade out, then the new set is dealt in like on first load.
+  // The skeleton only shows if the new set is slow to arrive, so a quick switch has no flash.
   const [switching, setSwitching] = useState(false);
   const [round, setRound] = useState(0);
   const shown = useRef(initial.items.length);
@@ -57,12 +60,18 @@ export function SwipeDeck({ initial, initialSort }: Props) {
   const loadingMore = useRef(false);
 
   const load = useCallback(async (nextSort: DeckSort, after: string | null) => {
+    let slow: ReturnType<typeof setTimeout> | undefined;
     if (after) loadingMore.current = true;
-    else if (shown.current > 0) setSwitching(true);
-    else setLoading(true);
+    else if (shown.current > 0) {
+      setSwitching(true);
+      slow = setTimeout(() => setLoading(true), SLOW_SWITCH_MS);
+    } else setLoading(true);
     setError("");
     try {
-      const page = await khawaterApi.feed(nextSort, after);
+      const request = khawaterApi.feed(nextSort, after);
+      // Let the old cards finish stepping back before the new ones are dealt in.
+      if (slow) await new Promise((resolve) => setTimeout(resolve, FADE_OUT_MS));
+      const page = await request;
       setItems((current) => {
         const next = after ? [...current, ...page.items] : page.items;
         shown.current = next.length;
@@ -76,6 +85,7 @@ export function SwipeDeck({ initial, initialSort }: Props) {
     } catch (failure) {
       setError(errorText(failure));
     } finally {
+      clearTimeout(slow);
       loadingMore.current = false;
       setLoading(false);
       setSwitching(false);
@@ -139,7 +149,7 @@ export function SwipeDeck({ initial, initialSort }: Props) {
         ))}
       </nav>
 
-      <div key={round} className={styles.stage} data-switching={switching} data-quiet={round > 0}>
+      <div key={round} className={styles.stage} data-switching={switching && !loading} data-first={round === 0}>
       {loading ? (
         <div className={styles.skeleton} aria-busy="true" aria-label="بيحمّل">
           <div className={styles.skPanel} />

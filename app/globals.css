@@ -227,3 +227,8 @@ body::before {
   justify-content: center;
   gap: 8px;
 }
+
+/* Sideways page motion never adds a horizontal scrollbar. */
+body {
+  overflow-x: clip;
+}

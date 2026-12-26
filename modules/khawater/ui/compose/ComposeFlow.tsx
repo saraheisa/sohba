@@ -117,7 +117,7 @@ export function ComposeFlow({ start, dailyRange, lastName, turnstileSiteKey }: P
       <AyahPicker
         initial={ranges}
         dailyRange={dailyRange}
-        onClose={() => (ranges.length > 0 ? setStep("write") : router.push("/khawater"))}
+        onClose={() => router.push("/khawater")}
         onNext={(chosen) => {
           setRanges(chosen);
           // A draft survives a closed tab.

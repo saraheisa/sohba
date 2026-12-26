@@ -102,6 +102,11 @@
   animation: rise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Moving between خواطر pages, the whole page glides in instead (app/template.tsx). */
+:global([data-soft]) .rise {
+  animation: none;
+}
+
 @keyframes rise {
   from {
     opacity: 0;
