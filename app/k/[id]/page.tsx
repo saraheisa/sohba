@@ -13,7 +13,7 @@ import { isKhawaterEnabled, khawaterDeps } from "@/modules/khawater/container";
 import { ListenButton } from "@/modules/khawater/ui/audio/ListenButton";
 import { trackFrom } from "@/modules/khawater/ui/audio/tracks";
 import { AyahText, ayatLength } from "@/modules/khawater/ui/ayah/AyahText";
-import { DetailMenu, FloatingBar, LoveCard, ShareRow } from "@/modules/khawater/ui/detail/DetailClient";
+import { DetailMenu, FloatingBar, ShareRow } from "@/modules/khawater/ui/detail/DetailClient";
 import styles from "@/modules/khawater/ui/detail/Detail.module.css";
 import { LONG_AYAH_CHARS, toneFor, whenText } from "@/modules/khawater/ui/format";
 import { BackIcon, NextIcon, Rosette } from "@/modules/khawater/ui/icons";
@@ -122,8 +122,8 @@ export default async function KhateraPage({ params }: Props) {
             )}
             {author}
             <p className={styles.body}>{khatera.body}</p>
+            <ShareRow item={shareable} />
             {credit && <p className={styles.credit}>{credit}</p>}
-            <FloatingBar item={shareable} count={khatera.loveCount} mine={khatera.myLoves} />
           </>
         ) : (
           <>
@@ -149,7 +149,6 @@ export default async function KhateraPage({ params }: Props) {
             </section>
             {author}
             <p className={styles.body}>{khatera.body}</p>
-            <LoveCard shortId={khatera.shortId} count={khatera.loveCount} mine={khatera.myLoves} />
             <ShareRow item={shareable} />
             {credit && <p className={styles.credit}>{credit}</p>}
           </>
@@ -184,6 +183,8 @@ export default async function KhateraPage({ params }: Props) {
             اكتبي خاطرتك
           </Link>
         </nav>
+
+        <FloatingBar item={shareable} count={khatera.loveCount} mine={khatera.myLoves} />
       </div>
     </main>
   );

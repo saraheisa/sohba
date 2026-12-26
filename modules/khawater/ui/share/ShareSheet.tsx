@@ -70,7 +70,9 @@ export function ShareSheet({ item, onClose }: { item: Shareable | null; onClose:
       // A story goes to the phone's share sheet (Instagram, WhatsApp status) where it can.
       if (shape === "story" && navigator.canShare?.({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: "خواطر صُحبة" });
+          // Files only: with a title too, some phones hand over two items, so «نسخ»
+          // copied the picture twice.
+          await navigator.share({ files: [file] });
         } catch (error) {
           if ((error as Error).name === "AbortError") return;
           saveBlob(blob, filename);

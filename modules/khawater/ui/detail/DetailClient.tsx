@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { REPORT_REASONS, type ReportReason } from "../../domain/report";
 import { errorText, khawaterApi } from "../client-api";
-import { toArabicNumber } from "../format";
 import { CheckIcon, EditIcon, FlagIcon, MoreIcon, ShareIcon, TrashIcon } from "../icons";
 import { LoveButton } from "../love/LoveButton";
 import { ShareSheet, shareUrl, type Shareable } from "../share/ShareSheet";
@@ -149,21 +148,7 @@ function OwnMenu({ shortId, open, onClose }: { shortId: string; open: boolean; o
   );
 }
 
-/** The big «وصلتني» with the running total and «وصلتهم». */
-export function LoveCard({ shortId, count, mine }: { shortId: string; count: number; mine: number }) {
-  const [total, setTotal] = useState(count);
-  return (
-    <div className={styles.loveCard}>
-      <LoveButton shortId={shortId} count={count} mine={mine} variant="big" onCount={setTotal} />
-      <span className={styles.loveText}>
-        <span className={styles.loveTotal}>{toArabicNumber(total)}</span>
-        <span className={styles.loveLabel}>وصلتهم</span>
-      </span>
-    </div>
-  );
-}
-
-/** Link, WhatsApp and «المزيد» under a khatera. */
+/** The khatera's link with «نسخ الرابط», on every khatera page. */
 export function ShareRow({ item }: { item: Shareable }) {
   const [copied, setCopied] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -190,16 +175,12 @@ export function ShareRow({ item }: { item: Shareable }) {
           {copied ? "اتنسخ ✓" : "نسخ الرابط"}
         </button>
       </div>
-      <button type="button" className={styles.shareMore} onClick={() => setSheet(true)}>
-        <ShareIcon size={18} />
-        مشاركة
-      </button>
       <ShareSheet item={sheet ? item : null} onClose={() => setSheet(false)} />
     </section>
   );
 }
 
-/** Floating bar on the full-page long ayah: «وصلتني» and share. */
+/** Stuck to the bottom of every khatera page, hers too: «وصلتني» and share. */
 export function FloatingBar({ item, count, mine }: { item: Shareable; count: number; mine: number }) {
   const [sheet, setSheet] = useState(false);
   return (

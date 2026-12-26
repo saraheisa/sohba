@@ -4,8 +4,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AppLoading } from "./AppLoading";
 import {
+  isKhawaterPath,
   isRouteContentReady,
   navigationTargetFromClick,
+  QUIET_NAV_GRACE_MS,
   setDocumentLoading,
 } from "./loadingCover";
 import { GLOW_DURATION, loadingSequenceDuration } from "./loadingTiming";
@@ -26,14 +28,19 @@ export function LoadingGate({ children }: { children: ReactNode }) {
   const [seenPath, setSeenPath] = useState(pathname);
   const [cycle, setCycle] = useState(0);
   const pendingNav = useRef(false);
+  // A move between خواطر screens: no cover unless the next page is slow.
+  const quietNav = useRef(false);
+  const shownPath = useRef(pathname);
   const startedAt = useRef(0);
   const mode = introComplete ? "glow" : "write";
   const pathChanged = pathname !== seenPath;
 
   if (pathChanged) {
     setSeenPath(pathname);
-    setVisible(true);
-    if (!pendingNav.current) setCycle((value) => value + 1);
+    if (!quietNav.current) {
+      setVisible(true);
+      if (!pendingNav.current) setCycle((value) => value + 1);
+    }
   }
 
   const showOverlay = visible || pathChanged;
@@ -47,23 +54,45 @@ export function LoadingGate({ children }: { children: ReactNode }) {
       setDocumentLoading(true);
     };
 
+    let graceTimer = 0;
+    const beginQuietly = (from: string, to: string) => {
+      if (!isKhawaterPath(from) || !isKhawaterPath(to)) return false;
+      window.clearTimeout(graceTimer);
+      quietNav.current = true;
+      pendingNav.current = true;
+      graceTimer = window.setTimeout(() => {
+        // Still waiting after the grace period: show the cover after all.
+        const arrived = window.location.pathname === to && isRouteContentReady();
+        quietNav.current = false;
+        if (!arrived) beginLoading();
+      }, QUIET_NAV_GRACE_MS);
+      return true;
+    };
+
     const onClick = (event: MouseEvent) => {
-      if (!navigationTargetFromClick(event)) return;
+      const target = navigationTargetFromClick(event);
+      if (!target) return;
+      if (beginQuietly(window.location.pathname, target.pathname)) return;
       beginLoading();
     };
 
-    const onPopState = () => beginLoading();
+    const onPopState = () => {
+      if (beginQuietly(shownPath.current, window.location.pathname)) return;
+      beginLoading();
+    };
 
     document.addEventListener("click", onClick, true);
     window.addEventListener("popstate", onPopState);
     return () => {
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("popstate", onPopState);
+      window.clearTimeout(graceTimer);
     };
   }, []);
 
   useEffect(() => {
     pendingNav.current = false;
+    shownPath.current = pathname;
   }, [pathname]);
 
   useEffect(() => {

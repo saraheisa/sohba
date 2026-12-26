@@ -4,7 +4,6 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { HeartIcon, SolidHeart } from "../icons";
 import { khawaterApi } from "../client-api";
-import { toArabicNumber } from "../format";
 import styles from "./LoveButton.module.css";
 
 const drift = [
@@ -104,10 +103,10 @@ export function LoveButton({ shortId, count, mine, variant = "card", onCount }: 
         className={`${styles.button} ${styles[variant]}`}
         data-on={filled}
         onClick={tap}
-        aria-label={`وصلتني، ${toArabicNumber(total)}`}
+        aria-label="وصلتني"
       >
         <HeartIcon size={variant === "big" ? 30 : 20} filled={filled} />
-        {variant !== "big" && <span>{toArabicNumber(total)}</span>}
+
       </button>
       {bursts.length > 0 &&
         createPortal(

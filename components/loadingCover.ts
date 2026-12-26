@@ -14,6 +14,14 @@ export function isRouteContentReady() {
   return Boolean(root.querySelector(".page-shell, [data-page-shell]"));
 }
 
+/** The خواطر screens, which move between each other without the full loading cover. */
+export function isKhawaterPath(pathname: string) {
+  return pathname === "/khawater" || pathname.startsWith("/khawater/") || pathname.startsWith("/k/");
+}
+
+/** Inside خواطر, the cover shows only if a page takes longer than this. */
+export const QUIET_NAV_GRACE_MS = 700;
+
 export function isModifiedClick(event: MouseEvent) {
   return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
 }
