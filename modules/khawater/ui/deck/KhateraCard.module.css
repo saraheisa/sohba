@@ -1,0 +1,244 @@
+.card {
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  display: flex;
+  flex: 0 0 min(336px, calc(100vw - 54px));
+  height: min(560px, calc(var(--page-height) - 190px));
+  min-height: 430px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow:
+    0 2px 0 #eadfc6,
+    0 22px 44px rgb(63 84 36 / 8%);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  will-change: transform, opacity;
+  transition:
+    transform 600ms var(--ease),
+    opacity 600ms var(--ease),
+    box-shadow 600ms ease;
+  animation: deal 900ms var(--ease) backwards;
+  animation-delay: var(--deal-delay, 0ms);
+}
+
+/* Side cards: smaller, tilted away from the middle and half faded. The focused one never is. */
+.card[data-focused="false"] {
+  opacity: 0.5;
+  transform: scale(0.92) rotate(3deg);
+}
+
+.card[data-side="1"] {
+  transform: scale(0.92) rotate(-3deg);
+}
+
+.card[data-focused="true"] {
+  opacity: 1;
+  transform: none;
+  box-shadow:
+    0 2px 0 #eadfc6,
+    0 22px 44px rgb(63 84 36 / 18%);
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateX(-40px) rotate(-3deg) scale(0.95);
+  }
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 8px 8px 0;
+  padding: 18px 18px 14px;
+  border-radius: 26px;
+  background: var(--tone);
+  color: #fbf7ee;
+  text-decoration: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(217 161 78 / 55%),
+    inset 0 0 0 6px var(--tone),
+    inset 0 0 0 7px rgb(217 161 78 / 30%);
+}
+
+.panel:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+.rosette {
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  margin-left: -130px;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.ref {
+  position: relative;
+  display: flex;
+  align-self: center;
+  align-items: center;
+  gap: 8px;
+  color: #f3dfb6;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ayahBox {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.ayahBox[data-long="true"] {
+  align-items: flex-start;
+  -webkit-mask-image: linear-gradient(#000 85%, transparent);
+  mask-image: linear-gradient(#000 85%, transparent);
+}
+
+.ayah {
+  margin: 0;
+  color: #fbf7ee;
+  font-family: var(--font-quran);
+  text-align: center;
+}
+
+.missing {
+  margin: 0;
+  color: #e9d3a6;
+  font-size: 14px;
+}
+
+.full {
+  position: relative;
+  display: flex;
+  align-self: center;
+  align-items: center;
+  height: 32px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--color-gold);
+  color: #2a1d08;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 18px 16px;
+}
+
+.text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: #2e2416;
+  font-size: 15px;
+  line-height: 1.75;
+  white-space: pre-line;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: 19px;
+  background: #f6ecd6;
+  color: var(--tone);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.who {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.share {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 1px solid #eadfc6;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--color-olive);
+  cursor: pointer;
+}
+
+.share:focus-visible {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 2px;
+}
+
+/* Wide screens: the same framed cards in a grid; no focus effects, a gentle lift on hover. */
+@media (min-width: 1024px) {
+  .card,
+  .card[data-focused="false"],
+  .card[data-side="1"] {
+    flex: none;
+    height: 520px;
+    opacity: 1;
+    transform: none;
+    scroll-snap-align: none;
+  }
+
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 2px 0 #eadfc6,
+      0 28px 50px rgb(63 84 36 / 18%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card[data-focused="false"],
+  .card[data-side="1"] {
+    transform: none;
+    animation: none;
+    transition: opacity 0ms;
+  }
+}

@@ -1,0 +1,123 @@
+.preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  padding: 16px 16px 14px;
+  border-radius: 22px;
+  background: var(--color-olive);
+  color: #fbf7ee;
+  box-shadow:
+    inset 0 0 0 1px rgb(217 161 78 / 55%),
+    inset 0 0 0 6px var(--color-olive),
+    inset 0 0 0 7px rgb(217 161 78 / 30%);
+}
+
+.brand {
+  color: #f3dfb6;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ayah {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-quran);
+  font-size: 20px;
+  line-height: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.by {
+  color: #e9d3a6;
+  font-size: 13px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.action {
+  display: flex;
+  min-height: 84px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #eadfc6;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.action:active {
+  transform: scale(0.96);
+}
+
+.action:focus-visible,
+.close:focus-visible {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 2px;
+}
+
+.tile {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 14px;
+  background: #f6ecd6;
+  color: var(--color-olive);
+}
+
+.tile[data-tone="whatsapp"] {
+  background: #e3f3e8;
+  color: #1f6b3a;
+}
+
+.tile[data-tone="story"] {
+  background: #f3e6f0;
+  color: #7a2f63;
+}
+
+.action:disabled {
+  opacity: 0.6;
+}
+
+.error {
+  margin: 0;
+  color: #8a3b2a;
+  font-size: 14px;
+  text-align: center;
+}
+
+.close {
+  height: 48px;
+  border: none;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--color-olive);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action,
+  .action:active {
+    transition: none;
+    transform: none;
+  }
+}

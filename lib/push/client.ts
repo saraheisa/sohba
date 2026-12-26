@@ -170,17 +170,19 @@ async function call<T>(url: string, method: string, body: unknown): Promise<T> {
 
 export interface SyncResult {
   majlis: string[];
+  khawater: boolean;
   created: boolean;
   welcome: "sent" | "failed" | "gone" | "skipped";
 }
 
 export function syncDevice(
   subscription: PushSubscription,
-  options: { majlis?: string[]; previousEndpoint?: string | null; welcome?: boolean } = {},
+  options: { majlis?: string[]; khawater?: boolean; previousEndpoint?: string | null; welcome?: boolean } = {},
 ): Promise<SyncResult> {
   return call<SyncResult>("/api/push/device", "POST", {
     subscription: subscription.toJSON(),
     majlis: options.majlis,
+    khawater: options.khawater,
     previousEndpoint: options.previousEndpoint ?? null,
     welcome: options.welcome ?? false,
   });

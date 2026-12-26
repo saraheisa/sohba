@@ -1,4 +1,5 @@
 import { dispatchDueReminders } from "@/lib/push/dispatch";
+import { runKhawaterJobs } from "@/modules/khawater/container";
 
 const holder = globalThis as { sohbaReminderTimer?: ReturnType<typeof setInterval> };
 
@@ -13,6 +14,9 @@ export function startReminderLoop(): void {
   const tick = () => {
     dispatchDueReminders().catch((error: unknown) => {
       console.error("[push] reminder dispatch failed", error);
+    });
+    runKhawaterJobs().catch((error: unknown) => {
+      console.error("[khawater] notification jobs failed", error);
     });
   };
 

@@ -27,13 +27,15 @@ export interface DeviceRecord extends BrowserSubscription {
   id: string;
   /** Majlis slugs this device wants reminders for. */
   majlis: string[];
+  /** Wants a push for each new khatera. Off unless she ticks it; missing means off. */
+  khawater?: boolean;
   /** Short human label such as "Chrome · macOS". Never the raw user agent. */
   label: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export type MessageKind = "reminder" | "test" | "welcome" | "announcement";
+export type MessageKind = "reminder" | "test" | "welcome" | "announcement" | "khatera" | "daily-ayah";
 
 /** The JSON the service worker receives. Keep in sync with public/sw.js. */
 export interface PushPayload {
@@ -63,7 +65,7 @@ export interface SendReport {
   errors: string[];
 }
 
-export type DispatchSource = "scheduler" | "broadcast" | "device-test";
+export type DispatchSource = "scheduler" | "broadcast" | "device-test" | "khawater";
 
 export interface DispatchLog extends SendReport {
   id: string;

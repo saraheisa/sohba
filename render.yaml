@@ -55,8 +55,34 @@ services:
       - key: CRON_SECRET
         generateValue: true
 
+      # ── خواطر ── Supabase Postgres (Project → Connect → Session pooler URI). Until it is
+      # set, khawater stay hidden in production.
+      - key: DATABASE_URL
+        sync: false
+      # Quran Foundation API app (developer console). Without these, AlQuran Cloud is used.
+      - key: QF_CLIENT_ID
+        sync: false
+      - key: QF_CLIENT_SECRET
+        sync: false
+      - key: QF_ENV
+        value: production
+      - key: QURAN_FALLBACK
+        value: alquran-cloud
+      # Cloudflare Turnstile widget with sohba.onrender.com as a hostname (optional).
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      # Signs guest cookie hashes. Never change it after launch.
+      - key: GUEST_COOKIE_SECRET
+        generateValue: true
+      - key: APP_ENV
+        value: production
+
       # ── ركن الفانوس (/lantern) ── at least 8 characters. Changing it signs admins out.
       - key: NOTIFY_ADMIN_PASSWORD
+        sync: false
+      - key: SIJILL_PASSWORD
         sync: false
       - key: ADMIN_SESSION_SECRET
         generateValue: true

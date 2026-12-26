@@ -10,8 +10,17 @@ export function isRouteContentReady() {
   if (!root) return false;
   if (document.querySelector("template[id^='B:']")) return false;
   if (root.querySelector("[aria-busy='true']")) return false;
-  return Boolean(root.querySelector(".page-shell"));
+  // Pages outside PageFrame (the خواطر screens) mark their root with data-page-shell.
+  return Boolean(root.querySelector(".page-shell, [data-page-shell]"));
 }
+
+/** The خواطر screens, which move between each other without the full loading cover. */
+export function isKhawaterPath(pathname: string) {
+  return pathname === "/khawater" || pathname.startsWith("/khawater/") || pathname.startsWith("/k/");
+}
+
+/** Inside خواطر, the cover shows only if a page takes longer than this. */
+export const QUIET_NAV_GRACE_MS = 700;
 
 export function isModifiedClick(event: MouseEvent) {
   return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
