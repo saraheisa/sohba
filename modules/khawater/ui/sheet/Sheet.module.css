@@ -62,6 +62,19 @@
     border-radius: 28px;
     animation: pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
+  /* A centred card has nothing to drag. */
+  .grip {
+    display: none;
+  }
+
+  .sheet[data-wide] {
+    max-width: 640px;
+    gap: 18px;
+    padding: 24px;
+    border-radius: 32px;
+    box-shadow: 0 30px 70px rgb(31 22 12 / 35%);
+  }
 }
 
 @keyframes dim {

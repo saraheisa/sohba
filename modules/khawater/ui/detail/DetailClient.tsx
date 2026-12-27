@@ -181,11 +181,28 @@ export function ShareRow({ item }: { item: Shareable }) {
 }
 
 /** Stuck to the bottom of every khatera page, hers too: «وصلتني» and share. */
+/**
+ * The link and «نسخ الرابط» under the khatera. On wide screens it becomes the design's card,
+ * with the big heart beside the link (the floating bar then carries only «مشاركة»).
+ */
+export function LoveShareCard({ item, count, mine }: { item: Shareable; count: number; mine: number }) {
+  return (
+    <div className={styles.loveCard}>
+      <span className={styles.deskOnly}>
+        <LoveButton shortId={item.shortId} count={count} mine={mine} variant="big" />
+      </span>
+      <ShareRow item={item} />
+    </div>
+  );
+}
+
 export function FloatingBar({ item, count, mine }: { item: Shareable; count: number; mine: number }) {
   const [sheet, setSheet] = useState(false);
   return (
     <div className={styles.floating}>
-      <LoveButton shortId={item.shortId} count={count} mine={mine} variant="bar" />
+      <span className={styles.phoneOnly}>
+        <LoveButton shortId={item.shortId} count={count} mine={mine} variant="bar" />
+      </span>
       <button type="button" className={styles.floatingShare} onClick={() => setSheet(true)}>
         <ShareIcon size={18} />
         مشاركة

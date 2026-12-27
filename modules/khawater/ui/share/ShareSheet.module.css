@@ -14,10 +14,26 @@
     inset 0 0 0 7px rgb(217 161 78 / 30%);
 }
 
-.brand {
+.top {
+  display: flex;
+  gap: 6px;
   color: #f3dfb6;
   font-size: 13px;
   font-weight: 600;
+}
+
+.brand {
+  color: #f3dfb6;
+}
+
+.ref::before {
+  content: "· ";
+}
+
+/* Wide screens only: a title with a close button, and the link with «نسخ الرابط». */
+.deskHead,
+.linkRow {
+  display: none;
 }
 
 .ayah {
@@ -38,7 +54,7 @@
 
 .actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
   gap: 8px;
 }
 
@@ -112,6 +128,139 @@
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .deskHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .title {
+    margin: 0;
+    color: var(--color-olive);
+    font-family: var(--font-heading);
+    font-size: 30px;
+  }
+
+  .x {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid #eadfc6;
+    border-radius: 22px;
+    background: #fff;
+    color: var(--color-olive);
+    cursor: pointer;
+  }
+
+  /* The preview takes the link card's shape, as in the design. */
+  .preview {
+    aspect-ratio: 1200 / 630;
+    justify-content: space-between;
+    padding: 22px 26px;
+    border-radius: 20px;
+  }
+
+  .top {
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  .brand {
+    font-family: var(--font-heading);
+    font-size: 24px;
+  }
+
+  .ref {
+    color: #e9d3a6;
+  }
+
+  .ref::before {
+    content: none;
+  }
+
+  .ayah {
+    font-size: 22px;
+    line-height: 1.9;
+    text-align: center;
+  }
+
+  .by {
+    font-size: 14px;
+  }
+
+  .linkRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 6px 14px;
+    border: 1px dashed #d9c79e;
+    border-radius: 18px;
+    background: #fff;
+  }
+
+  .url {
+    flex: 1;
+    overflow: hidden;
+    color: #3e3222;
+    font-size: 15px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .linkRow button {
+    height: 44px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 14px;
+    background: var(--color-olive);
+    color: #fbf7ee;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+  }
+
+  .action {
+    min-height: 0;
+    border: none;
+    background: none;
+  }
+
+  .action[data-phone-only] {
+    display: none;
+  }
+
+  .tile {
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+  }
+
+  .tile[data-tone="whatsapp"] {
+    background: #e3f3e6;
+  }
+
+  .close {
+    display: none;
+  }
+
+  .x:focus-visible,
+  .linkRow button:focus-visible {
+    outline: 3px solid var(--color-olive);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

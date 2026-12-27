@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type AyahRange, rangesFromAyat, rangesLabel } from "../../domain/ayah-range";
 import { findSurahs, getSurah, SURAHS } from "../../domain/surahs";
 import type { Verse } from "../../domain/verse";
@@ -34,6 +34,12 @@ interface Props {
   dailyRange: AyahRange | null;
   onClose: () => void;
   onNext: (ranges: AyahRange[]) => void;
+  /**
+   * Wide screens: the picker is one panel of the writing page, with no header or «التالي».
+   * Every change of the chosen ayat is reported straight away.
+   */
+  embedded?: boolean;
+  onChange?: (ranges: AyahRange[]) => void;
 }
 
 function countText(count: number): string {
@@ -60,7 +66,7 @@ function parseQuery(query: string): { surah: number; ayah?: number } | null {
   return null;
 }
 
-export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
+export function AyahPicker({ initial, dailyRange, onClose, onNext, embedded = false, onChange }: Props) {
   const first = initial[0];
   const [surah, setSurah] = useState(first?.surah ?? dailyRange?.surah ?? 1);
   // A fresh khatera starts on today's ayah, already chosen.
@@ -159,6 +165,16 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
   }
 
   const ranges = useMemo(() => rangesFromAyat(surah, selected), [selected, surah]);
+
+  // Embedded: the writing page follows the choice as she taps.
+  const reported = useRef("");
+  useEffect(() => {
+    if (!embedded || !onChange) return;
+    const key = JSON.stringify(ranges);
+    if (key === reported.current) return;
+    reported.current = key;
+    onChange(ranges);
+  }, [embedded, onChange, ranges]);
   const onDaily =
     dailyRange !== null &&
     dailyRange.surah === surah &&
@@ -166,14 +182,18 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
     ayatOf(dailyRange).every((ayah) => selected.includes(ayah));
 
   return (
-    <div className={styles.screen} data-page-shell>
-      <header className={styles.header}>
-        <button type="button" className={styles.iconButton} onClick={onClose} aria-label="إغلاق">
-          <CloseIcon />
-        </button>
-        <h1 className={styles.title}>اختاري الآيات</h1>
-        <span className={styles.spacer} />
-      </header>
+    <div className={embedded ? styles.pickPanel : styles.screen} data-page-shell={embedded ? undefined : true}>
+      {embedded ? (
+        <h2 className={styles.panelTitle}>الآيات</h2>
+      ) : (
+        <header className={styles.header}>
+          <button type="button" className={styles.iconButton} onClick={onClose} aria-label="إغلاق">
+            <CloseIcon />
+          </button>
+          <h1 className={styles.title}>اختاري الآيات</h1>
+          <span className={styles.spacer} />
+        </header>
+      )}
 
       <div className={styles.pickerTop}>
         <div className={styles.surahBar}>
@@ -284,6 +304,7 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
         </ol>
       )}
 
+      {!embedded && (
       <footer className={styles.footer}>
         <span className={styles.summary}>
           <b>{countText(selected.length)}</b>
@@ -293,6 +314,7 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
           التالي
         </button>
       </footer>
+      )}
 
     </div>
   );

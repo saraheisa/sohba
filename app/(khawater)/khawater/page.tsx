@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { getDailyAyah } from "@/modules/khawater/application/use-cases/daily-ayah";
 import { getFeed } from "@/modules/khawater/application/use-cases/read-khawater";
+import { rangeKey, rangeLabel } from "@/modules/khawater/domain/ayah-range";
+import { trackFrom } from "@/modules/khawater/ui/audio/tracks";
+import { TodayBanner } from "@/modules/khawater/ui/deck/TodayBanner";
 import { isKhawaterEnabled, khawaterDeps } from "@/modules/khawater/container";
 import { SwipeDeck, type DeckSort } from "@/modules/khawater/ui/deck/SwipeDeck";
 import { BellIcon, PlusIcon } from "@/modules/khawater/ui/icons";
@@ -23,7 +27,9 @@ export default async function KhawaterPage({ searchParams }: { searchParams: Pro
   if (!isKhawaterEnabled()) return <KhawaterOff />;
   const requested = (await searchParams).sort;
   const sort: DeckSort = sorts.includes(requested as DeckSort) ? (requested as DeckSort) : "latest";
-  const initial = await getFeed(khawaterDeps(), { sort });
+  const deps = khawaterDeps();
+  const [initial, daily] = await Promise.all([getFeed(deps, { sort }), getDailyAyah(deps).catch(() => null)]);
+  const dailyLabel = daily ? rangeLabel(daily.range) : "";
 
   return (
     <main className={styles.page} data-page-shell>
@@ -39,10 +45,20 @@ export default async function KhawaterPage({ searchParams }: { searchParams: Pro
               </Link>
               <Link href="/khawater/new" aria-label="خاطرة جديدة" data-solid transitionTypes={["nav-forward"]}>
                 <PlusIcon />
+                <span data-desk-label="">خاطرة جديدة</span>
               </Link>
             </>
           }
         />
+        {daily && (
+          <TodayBanner
+            label={dailyLabel}
+            reciter={daily.reciter.name}
+            verses={daily.ayat.verses}
+            track={trackFrom(`daily:${daily.day}`, `آية اليوم · ${dailyLabel}`, daily.reciter.name, daily.ayat)}
+            writeHref={`/khawater/new?ayah=${rangeKey(daily.range)}`}
+          />
+        )}
         <SwipeDeck initial={initial} initialSort={sort} />
       </div>
     </main>

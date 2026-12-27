@@ -235,13 +235,16 @@
     opacity: 1;
     transform: none;
     scroll-snap-align: none;
+    transition:
+      transform 500ms var(--ease),
+      box-shadow 500ms ease;
   }
 
   .card:hover {
     transform: translateY(-6px);
     box-shadow:
       0 2px 0 #eadfc6,
-      0 28px 50px rgb(63 84 36 / 18%);
+      0 30px 60px rgb(63 84 36 / 22%);
   }
 }
 

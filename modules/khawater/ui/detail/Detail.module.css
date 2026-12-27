@@ -525,9 +525,194 @@
   outline-offset: 2px;
 }
 
+/* Phones: one column, so these wrappers step aside and the page reads as before. */
+.layout,
+.ayahSide,
+.textSide,
+.loveCard {
+  display: contents;
+}
+
+.deskOnly,
+.allOnAyah,
+.others {
+  display: none;
+}
+
+.phoneOnly {
+  display: contents;
+}
+
+/*
+ * Wide screens, as in the desktop design: the ayah stays in view on one side while the
+ * khatera, the heart and link card and the other khawater on the same ayah sit beside it.
+ */
 @media (min-width: 1024px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 36px;
+    padding-top: 16px;
+  }
+
+  .ayahSide {
+    position: sticky;
+    top: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .textSide {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .ayahPanel {
+    padding: 34px 36px;
+    border-radius: 28px;
+  }
+
   .ayah {
-    font-size: 28px;
+    margin-top: 12px;
+    font-size: 32px;
+    line-height: 2.15;
+  }
+
+  .listenRow {
+    margin-top: 16px;
+  }
+
+  .allOnAyah {
+    display: inline;
+    margin-inline-start: auto;
+    color: #f3dfb6;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 26px;
+    font-size: 20px;
+  }
+
+  .name {
+    font-size: 18px;
+  }
+
+  .body {
+    font-size: 19px;
+    line-height: 1.9;
+  }
+
+  .loveCard {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #eadfc6;
+    border-radius: 24px;
+    background: #fff;
+  }
+
+  .loveCard .shareRow {
+    flex: 1;
+  }
+
+  .loveCard .link {
+    border-style: solid;
+    border-color: #eadfc6;
+    background: var(--color-paper);
+  }
+
+  .deskOnly {
+    display: contents;
+  }
+
+  .phoneOnly {
+    display: none;
+  }
+
+  /* The bottom bar keeps «مشاركة» in reach; the heart lives in the card above. */
+  .floating {
+    right: auto;
+    left: max(24px, calc(50vw - 600px));
+    width: auto;
+    padding: 0 9px;
+  }
+
+  .others {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .othersTitle {
+    margin: 10px 0 6px;
+    color: var(--color-olive);
+    font-family: var(--font-heading);
+    font-size: 24px;
+  }
+
+  .otherRow {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 18px;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: background-color 200ms ease;
+  }
+
+  .otherRow:hover {
+    background: #fff;
+  }
+
+  .otherAvatar {
+    display: grid;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 20px;
+    background: #f6ecd6;
+    font-weight: 700;
+  }
+
+  .otherText {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .otherText b {
+    font-size: 15px;
+  }
+
+  .otherText span {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #2e2416;
+    font-size: 14px;
+    line-height: 1.7;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .otherRow:focus-visible,
+  .allOnAyah:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  .cta {
+    padding-bottom: 100px;
   }
 }
 

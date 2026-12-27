@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { khawaterApi } from "../client-api";
-import { CheckIcon, ShareIcon } from "../icons";
+import { CheckIcon, CloseIcon, ShareIcon } from "../icons";
 import { Sheet } from "../sheet/Sheet";
 import { drawKhateraImage, type ImageShape, saveBlob } from "./khatera-image";
 import styles from "./ShareSheet.module.css";
@@ -91,13 +91,30 @@ export function ShareSheet({ item, onClose }: { item: Shareable | null; onClose:
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${shareText(item)}\n${url}`)}`;
 
   return (
-    <Sheet open onClose={onClose} label="مشاركة">
+    <Sheet open onClose={onClose} label="مشاركة" wide>
+      <div className={styles.deskHead}>
+        <h2 className={styles.title}>مشاركة</h2>
+        <button type="button" className={styles.x} onClick={onClose} aria-label="إغلاق">
+          <CloseIcon size={18} />
+        </button>
+      </div>
       <div className={styles.preview}>
-        <span className={styles.brand}>خواطر صُحبة · {item.label}</span>
+        <span className={styles.top}>
+          <span className={styles.brand}>خواطر صُحبة</span>
+          <span className={styles.ref}>{item.label}</span>
+        </span>
         <p className={styles.ayah} translate="no">
           {item.ayahPreview}
         </p>
         <span className={styles.by}>خاطرة {item.name}</span>
+      </div>
+      <div className={styles.linkRow}>
+        <span dir="ltr" className={styles.url}>
+          {url.replace(/^https?:\/\//, "")}
+        </span>
+        <button type="button" onClick={() => void copy()}>
+          {copied ? "اتنسخ ✓" : "نسخ الرابط"}
+        </button>
       </div>
       <div className={styles.actions}>
         <a
@@ -114,7 +131,7 @@ export function ShareSheet({ item, onClose }: { item: Shareable | null; onClose:
           </span>
           واتساب
         </a>
-        <button type="button" className={styles.action} onClick={() => void copy()}>
+        <button type="button" className={styles.action} data-phone-only="" onClick={() => void copy()}>
           <span className={styles.tile} aria-hidden="true">
             {copied ? (
               <CheckIcon size={20} />
@@ -127,7 +144,7 @@ export function ShareSheet({ item, onClose }: { item: Shareable | null; onClose:
           {copied ? "اتنسخ" : "نسخ الرابط"}
         </button>
         {canShare && (
-          <button type="button" className={styles.action} onClick={() => void nativeShare()}>
+          <button type="button" className={styles.action} data-phone-only="" onClick={() => void nativeShare()}>
             <span className={styles.tile} aria-hidden="true">
               <ShareIcon size={20} />
             </span>

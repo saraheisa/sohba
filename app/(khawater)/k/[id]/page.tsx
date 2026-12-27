@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { isAdmin } from "@/lib/admin/session";
 import { sijill } from "@/lib/admin/sijill";
-import { getKhatera, getNeighbors } from "@/modules/khawater/application/use-cases/read-khawater";
+import { getKhatera, getKhawaterOnAyah, getNeighbors } from "@/modules/khawater/application/use-cases/read-khawater";
 import { rangeKey } from "@/modules/khawater/domain/ayah-range";
 import { getSettings } from "@/modules/khawater/application/use-cases/daily-ayah";
 import { reciterOrDefault } from "@/modules/khawater/domain/reciters";
@@ -13,7 +13,7 @@ import { isKhawaterEnabled, khawaterDeps } from "@/modules/khawater/container";
 import { ListenButton } from "@/modules/khawater/ui/audio/ListenButton";
 import { trackFrom } from "@/modules/khawater/ui/audio/tracks";
 import { AyahText, ayatLength } from "@/modules/khawater/ui/ayah/AyahText";
-import { DetailMenu, FloatingBar, ShareRow } from "@/modules/khawater/ui/detail/DetailClient";
+import { DetailMenu, FloatingBar, LoveShareCard } from "@/modules/khawater/ui/detail/DetailClient";
 import styles from "@/modules/khawater/ui/detail/Detail.module.css";
 import { LONG_AYAH_CHARS, toneFor, whenText } from "@/modules/khawater/ui/format";
 import { BackIcon, NextIcon, Rosette } from "@/modules/khawater/ui/icons";
@@ -50,7 +50,13 @@ export default async function KhateraPage({ params }: Props) {
   const khatera = await load((await params).id);
   if (!khatera) notFound();
 
-  const [settings, neighbors] = await Promise.all([getSettings(khawaterDeps()), getNeighbors(khawaterDeps(), khatera)]);
+  const [settings, neighbors, onAyah] = await Promise.all([
+    getSettings(khawaterDeps()),
+    getNeighbors(khawaterDeps(), khatera),
+    getKhawaterOnAyah(khawaterDeps(), khatera.ranges[0]!).catch(() => null),
+  ]);
+  // Wide screens list a few other khawater on the same ayah beside this one.
+  const others = (onAyah?.items ?? []).filter((item) => item.id !== khatera.id).slice(0, 3);
   const reciter = reciterOrDefault(settings.reciterId);
   const verses = khatera.ayat.verses;
   const long = ayatLength(verses) > LONG_AYAH_CHARS;
@@ -93,7 +99,7 @@ export default async function KhateraPage({ params }: Props) {
 
   return (
     <main className={pages.page} data-page-shell>
-      <div className={pages.column}>
+      <div className={pages.column} data-wide>
         <TopBar
           back={{ href: "/khawater", label: "رجوع" }}
           title={long ? khatera.label : "خاطرة"}
@@ -101,8 +107,9 @@ export default async function KhateraPage({ params }: Props) {
         />
         {waiting}
 
+        <div className={styles.layout}>
         {long ? (
-          <>
+          <div className={styles.ayahSide}>
             <div className={styles.progress} aria-hidden="true">
               <span />
             </div>
@@ -120,13 +127,9 @@ export default async function KhateraPage({ params }: Props) {
                 label={{ play: "استمعي للآية", pause: "إيقاف" }}
               />
             )}
-            {author}
-            <p className={styles.body}>{khatera.body}</p>
-            <ShareRow item={shareable} />
-            {credit && <p className={styles.credit}>{credit}</p>}
-          </>
+          </div>
         ) : (
-          <>
+          <div className={styles.ayahSide}>
             <section
               className={`${styles.ayahPanel} ${pages.rise}`}
               style={{ background: toneFor(khatera.id) }}
@@ -144,14 +147,38 @@ export default async function KhateraPage({ params }: Props) {
                 <div className={styles.listenRow}>
                   <ListenButton track={track} className={styles.listen} label={{ play: "استمعي للآية", pause: "إيقاف" }} />
                   <span className={styles.reciter}>{reciter.name}</span>
+                  <Link className={styles.allOnAyah} href={`/khawater/ayah/${rangeKey(firstRange)}`} transitionTypes={["nav-forward"]}>
+                    كل الخواطر على الآية
+                  </Link>
                 </div>
               )}
             </section>
-            {author}
-            <p className={styles.body}>{khatera.body}</p>
-            <ShareRow item={shareable} />
-            {credit && <p className={styles.credit}>{credit}</p>}
-          </>
+          </div>
+        )}
+
+        <div className={styles.textSide}>
+        {author}
+        <p className={styles.body}>{khatera.body}</p>
+        <LoveShareCard item={shareable} count={khatera.loveCount} mine={khatera.myLoves} />
+        {credit && <p className={styles.credit}>{credit}</p>}
+
+        {others.length > 0 && (
+          <section className={styles.others} aria-labelledby="others-title">
+            <h2 id="others-title" className={styles.othersTitle}>
+              خواطر تانية على الآية
+            </h2>
+            {others.map((item) => (
+              <Link key={item.id} className={styles.otherRow} href={`/k/${item.shortId}`} transitionTypes={["nav-forward"]}>
+                <span className={styles.otherAvatar} aria-hidden="true">
+                  {item.initial}
+                </span>
+                <span className={styles.otherText}>
+                  <b>{item.name}</b>
+                  <span>{item.body}</span>
+                </span>
+              </Link>
+            ))}
+          </section>
         )}
 
         {(neighbors.newer || neighbors.older) && (
@@ -183,6 +210,8 @@ export default async function KhateraPage({ params }: Props) {
             اكتبي خاطرتك
           </Link>
         </nav>
+        </div>
+        </div>
 
         <FloatingBar item={shareable} count={khatera.loveCount} mine={khatera.myLoves} />
       </div>

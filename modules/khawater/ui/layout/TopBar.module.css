@@ -52,3 +52,61 @@
   font-size: 22px;
   text-align: center;
 }
+
+.end [data-desk-label] {
+  display: none;
+}
+
+/*
+ * Wide screens: a sticky bar across the whole window, as in the desktop design. The title
+ * sits next to the back arrow, round actions get a border and «خاطرة جديدة» spells itself out.
+ */
+@media (min-width: 1024px) {
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    justify-content: flex-start;
+    gap: 16px;
+    min-height: 68px;
+    margin-inline: calc(50% - 50vw);
+    margin-bottom: 6px;
+    padding: 12px max(24px, calc(50vw - 600px));
+    border-bottom: 1px solid #eadfc6;
+    background: rgb(251 247 238 / 92%);
+    backdrop-filter: blur(10px);
+  }
+
+  .big,
+  .title {
+    flex: 1;
+    font-size: 32px;
+    text-align: start;
+  }
+
+  .big {
+    font-size: 34px;
+  }
+
+  .end {
+    gap: 10px;
+  }
+
+  .end :is(a, button):not([data-solid]) {
+    border: 1px solid #eadfc6;
+    background: #fff;
+  }
+
+  .end :is(a, button)[data-solid] {
+    display: flex;
+    width: auto;
+    gap: 8px;
+    padding: 0 20px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .end [data-desk-label] {
+    display: inline;
+  }
+}

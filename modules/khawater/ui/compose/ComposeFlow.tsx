@@ -13,6 +13,8 @@ import { toArabicNumber } from "../format";
 import { BackIcon, ShareIcon } from "../icons";
 import { ShareSheet } from "../share/ShareSheet";
 import { Sheet } from "../sheet/Sheet";
+import { TopBar } from "../layout/TopBar";
+import { useWide } from "../use-wide";
 import { AyahPicker } from "./AyahPicker";
 import { Turnstile } from "./Turnstile";
 import styles from "./Compose.module.css";
@@ -63,6 +65,7 @@ export function ComposeFlow({ start, dailyRange, lastName, turnstileSiteKey }: P
   const [error, setError] = useState("");
   const [published, setPublished] = useState<KhateraView | null>(null);
   const [sharing, setSharing] = useState(false);
+  const wide = useWide();
 
   useEffect(() => {
     if (!editing && step === "write") saveDraft(body);
@@ -110,6 +113,96 @@ export function ComposeFlow({ start, dailyRange, lastName, turnstileSiteKey }: P
     } finally {
       setBusy(false);
     }
+  }
+
+  const pickedOnDesk = useCallback(
+    (chosen: AyahRange[]) => {
+      setRanges(chosen);
+      if (!editing && !body) setBody(readDraft());
+    },
+    // Only the first pick pulls in a saved draft.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [editing],
+  );
+
+  // Wide screens: the desktop design puts picking, writing and a live preview on one page.
+  if (wide && step !== "done") {
+    const length = body.trim().length;
+    return (
+      <main className={styles.desk} data-page-shell>
+        <TopBar back={{ href: "/khawater", label: "رجوع" }} title={editing ? "تعديل الخاطرة" : "خاطرة جديدة"} />
+        <div className={styles.deskGrid}>
+          <AyahPicker
+            initial={ranges}
+            dailyRange={dailyRange}
+            embedded
+            onChange={pickedOnDesk}
+            onClose={() => router.push("/khawater")}
+            onNext={() => undefined}
+          />
+
+          <section className={styles.deskWrite} aria-label="خاطرتك">
+            <label className={styles.deskField}>
+              <span className={styles.srOnly}>إيه اللي وصلك من الآية؟</span>
+              <textarea
+                className={styles.deskTextarea}
+                maxLength={BODY_MAX}
+                placeholder="إيه اللي وصلك من الآية؟"
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+              />
+              <span className={styles.counter} data-over={length > BODY_MAX}>
+                {toArabicNumber(length)} / {toArabicNumber(BODY_MAX)}
+              </span>
+            </label>
+            <div className={styles.deskWho} role="radiogroup" aria-label="الاسم">
+              <button type="button" role="radio" aria-checked={named} className={styles.pill} onClick={() => setNamed(true)}>
+                باسمي
+              </button>
+              <button type="button" role="radio" aria-checked={!named} className={styles.pill} onClick={() => setNamed(false)}>
+                من غير اسم
+              </button>
+              {named && (
+                <input
+                  className={styles.deskName}
+                  aria-label="الاسم"
+                  value={name}
+                  maxLength={NAME_MAX}
+                  autoComplete="given-name"
+                  onChange={(event) => setName(event.target.value)}
+                />
+              )}
+            </div>
+            {turnstileSiteKey && !editing && <Turnstile siteKey={turnstileSiteKey} onToken={onToken} />}
+            {error && <p className={styles.error}>{error}</p>}
+            <button
+              type="button"
+              className={styles.deskPublish}
+              disabled={
+                ranges.length === 0 || length < 10 || busy || tooShortName || (Boolean(turnstileSiteKey) && !token && !editing)
+              }
+              onClick={() => void publish()}
+            >
+              {busy ? "بننشر…" : editing ? "احفظي التعديل" : "انشري الخاطرة"}
+            </button>
+          </section>
+
+          <aside className={styles.deskPreview} aria-label="معاينة">
+            <div className={styles.deskPanel}>
+              <span>{ranges.length > 0 ? rangesLabel(ranges) : "اختاري آية أو أكتر"}</span>
+              <p translate="no">{verses.map((verse) => `${verse.text} ﴿${toArabicNumber(verse.ayah)}﴾`).join(" ")}</p>
+            </div>
+            <p className={styles.deskBody}>{body.trim() || "خاطرتك هتظهر هنا"}</p>
+            <span className={styles.deskAuthor}>
+              <span className={styles.avatar} data-anon={!displayName}>
+                {initialOf(displayName)}
+              </span>
+              {shownName}
+            </span>
+          </aside>
+        </div>
+      </main>
+    );
   }
 
   if (step === "pick") {

@@ -282,10 +282,16 @@
 }
 
 @media (min-width: 1024px) {
+  .tab {
+    height: 38px;
+    padding: 0 16px;
+  }
+
   .deck {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    align-items: start;
+    gap: 22px;
     margin: 0;
     padding: 8px 0 24px;
     overflow: visible;

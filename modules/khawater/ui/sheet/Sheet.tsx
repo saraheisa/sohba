@@ -12,13 +12,15 @@ interface Props {
   /** Centered card (confirmations) instead of a bottom sheet. */
   centered?: boolean;
   role?: "dialog" | "alertdialog";
+  /** Wider card on wide screens (sharing). */
+  wide?: boolean;
 }
 
 /**
  * Bottom sheet on phones, centered card on wide screens. Escape and the dim backdrop
  * close it; focus moves in on open and back to where it was on close.
  */
-export function Sheet({ open, onClose, label, children, centered = false, role = "dialog" }: Props) {
+export function Sheet({ open, onClose, label, children, centered = false, role = "dialog", wide = false }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   // Kept in a ref: callers pass a new function on every render (every keystroke in a field
   // inside the sheet), and re-running the effect would move focus away from that field.
@@ -57,6 +59,7 @@ export function Sheet({ open, onClose, label, children, centered = false, role =
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
+        data-wide={wide || undefined}
         onClick={(event) => event.stopPropagation()}
       >
         {!centered && <span className={styles.grip} aria-hidden="true" />}
