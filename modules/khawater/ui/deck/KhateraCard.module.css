@@ -15,30 +15,41 @@
   scroll-snap-align: center;
   scroll-snap-stop: always;
   will-change: transform, opacity;
-  transition:
-    transform 600ms var(--ease),
-    opacity 600ms var(--ease),
-    box-shadow 600ms ease;
+  /*
+   * Side cards are smaller, tilted away from the middle and half faded. The deck sets --d
+   * (how far this card sits from the middle, -1 to 1) on every scroll frame, so a card
+   * straightens and grows as the finger brings it in, with no catch-up animation once the
+   * swipe has settled. Before the first frame, data-side gives the same resting look.
+   */
+  --d: 0;
+  --far: 0;
+  opacity: calc(1 - 0.5 * var(--far));
+  transform: scale(calc(1 - 0.08 * var(--far))) rotate(calc(3deg * var(--d)));
+  transition: box-shadow 400ms ease;
   animation: deal 900ms var(--ease) backwards;
   animation-delay: var(--deal-delay, 0ms);
 }
 
-/* Side cards: smaller, tilted away from the middle and half faded. The focused one never is. */
-.card[data-focused="false"] {
-  opacity: 0.5;
-  transform: scale(0.92) rotate(3deg);
+.card[data-side="-1"] {
+  --d: 1;
+  --far: 1;
 }
 
 .card[data-side="1"] {
-  transform: scale(0.92) rotate(-3deg);
+  --d: -1;
+  --far: 1;
 }
 
 .card[data-focused="true"] {
-  opacity: 1;
-  transform: none;
   box-shadow:
     0 2px 0 #eadfc6,
     0 22px 44px rgb(63 84 36 / 18%);
+}
+
+/* Once the deck tracks the scroll, its numbers win over the resting look above. */
+.card[data-tracked] {
+  --d: var(--track-d, 0);
+  --far: var(--track-far, 0);
 }
 
 @keyframes deal {
@@ -216,8 +227,9 @@
 /* Wide screens: the same framed cards in a grid; no focus effects, a gentle lift on hover. */
 @media (min-width: 1024px) {
   .card,
-  .card[data-focused="false"],
-  .card[data-side="1"] {
+  .card[data-side="-1"],
+  .card[data-side="1"],
+  .card[data-tracked] {
     flex: none;
     height: 520px;
     opacity: 1;
@@ -235,10 +247,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .card[data-focused="false"],
-  .card[data-side="1"] {
+  .card[data-side="-1"],
+  .card[data-side="1"],
+  .card[data-tracked] {
     transform: none;
     animation: none;
-    transition: opacity 0ms;
   }
 }

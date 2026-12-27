@@ -79,6 +79,7 @@
 }
 
 .deck {
+  position: relative;
   display: flex;
   gap: 12px;
   margin: 0 -18px;

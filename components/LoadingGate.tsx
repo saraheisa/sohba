@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { PageSkeleton } from "@/modules/khawater/ui/layout/PageSkeleton";
 import { AppLoading } from "./AppLoading";
 import {
   isKhawaterPath,
@@ -27,6 +28,8 @@ export function LoadingGate({ children }: { children: ReactNode }) {
   const [visible, setVisible] = useState(true);
   const [seenPath, setSeenPath] = useState(pathname);
   const [cycle, setCycle] = useState(0);
+  // A slow move between خواطر screens: the shape of the coming page, not the brand cover.
+  const [skeletonFor, setSkeletonFor] = useState<string | null>(null);
   const pendingNav = useRef(false);
   // A move between خواطر screens: no cover unless the next page is slow.
   const quietNav = useRef(false);
@@ -61,10 +64,10 @@ export function LoadingGate({ children }: { children: ReactNode }) {
       quietNav.current = true;
       pendingNav.current = true;
       graceTimer = window.setTimeout(() => {
-        // Still waiting after the grace period: show the cover after all.
+        // Still waiting after the grace period: show the coming page's skeleton.
         const arrived = window.location.pathname === to && isRouteContentReady();
-        quietNav.current = false;
-        if (!arrived) beginLoading();
+        if (arrived) quietNav.current = false;
+        else setSkeletonFor(to);
       }, QUIET_NAV_GRACE_MS);
       return true;
     };
@@ -94,6 +97,18 @@ export function LoadingGate({ children }: { children: ReactNode }) {
     pendingNav.current = false;
     shownPath.current = pathname;
   }, [pathname]);
+
+  // The skeleton goes once the page it stands for is on screen.
+  useEffect(() => {
+    if (!skeletonFor) return;
+    const timer = window.setInterval(() => {
+      if (window.location.pathname === skeletonFor && isRouteContentReady()) {
+        quietNav.current = false;
+        setSkeletonFor(null);
+      }
+    }, 50);
+    return () => window.clearInterval(timer);
+  }, [skeletonFor]);
 
   useEffect(() => {
     startedAt.current = performance.now();
@@ -149,6 +164,7 @@ export function LoadingGate({ children }: { children: ReactNode }) {
       <div className="app-content" aria-hidden={showOverlay} inert={showOverlay || undefined}>
         {children}
       </div>
+      {skeletonFor && !showOverlay ? <PageSkeleton pathname={skeletonFor} /> : null}
       {showOverlay ? (
         <div className={styles.overlay} data-loading-overlay="" style={overlayStyle}>
           <AppLoading key={`${cycle}-${mode}`} mode={mode} />

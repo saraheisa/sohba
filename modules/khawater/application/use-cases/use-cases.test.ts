@@ -63,6 +63,13 @@ describe("publishing", () => {
     expect((await publish(deps, { humanToken: null })).status).toBe("published");
   });
 
+  it("tells the notifier which push device wrote it, so that device is skipped", async () => {
+    const { deps, notifier } = makeDeps();
+    await publish(deps, { pushDevice: "device-1" });
+    await publish(deps);
+    expect(notifier.skipped).toEqual(["device-1", undefined]);
+  });
+
   it("publishes first khawater straight away while the review switch is hidden", async () => {
     const { deps } = makeDeps();
     await updateSettings(deps, { reviewFirstPosts: true });

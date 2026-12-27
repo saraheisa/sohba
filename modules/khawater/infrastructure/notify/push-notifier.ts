@@ -10,7 +10,7 @@ import { cairoDayOf, cairoHourOf, type DailyAyah } from "../../domain/daily-ayah
 import type { Khatera } from "../../domain/khatera";
 import type { DailyAyahRepository } from "../../application/ports/repositories";
 import type { Notifier } from "../../application/ports/services";
-import type { Outbox } from "./outbox";
+import type { KhateraJob, Outbox } from "./outbox";
 
 /** Nothing goes out between 23:00 and 07:00 Cairo; jobs wait for the morning. */
 export function inQuietHours(now: Date): boolean {
@@ -29,13 +29,14 @@ const DAY_SECONDS = 24 * 60 * 60;
 export class PushNotifier implements Notifier {
   constructor(private readonly outbox: Outbox) {}
 
-  async khateraPublished(khatera: Khatera) {
+  async khateraPublished(khatera: Khatera, options?: { skipDevice?: string | null }) {
     await this.outbox.push({
       type: "khatera",
       shortId: khatera.shortId,
       name: shownName(khatera.authorName),
       label: rangesLabel(khatera.ranges),
       at: new Date().toISOString(),
+      ...(options?.skipDevice ? { skipDevice: options.skipDevice } : {}),
     });
   }
 
@@ -91,6 +92,23 @@ function dailyAyahMessage(daily: DailyAyah): PushMessage {
   };
 }
 
+/**
+ * Splits one batch of jobs by audience: each device hears about every new khatera except its
+ * own, so the author's device either gets a smaller message or none at all.
+ */
+export function khateraAudiences<D extends { id: string }>(jobs: KhateraJob[], devices: D[]) {
+  const groups = new Map<string, { jobs: KhateraJob[]; devices: D[] }>();
+  for (const device of devices) {
+    const mine = jobs.filter((job) => job.skipDevice !== device.id);
+    if (mine.length === 0) continue;
+    const key = mine.map((job) => job.shortId).join(",");
+    const group = groups.get(key) ?? { jobs: mine, devices: [] };
+    group.devices.push(device);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
 const runner = globalThis as { sohbaKhawaterJobs?: Promise<DispatchLog[]> };
 
 /**
@@ -114,9 +132,12 @@ export function runNotificationJobs(outbox: Outbox, dailyAyat: DailyAyahReposito
         await outbox.restore(jobs);
         throw error;
       }
-      // Only devices that kept «تنبيه بالخواطر الجديدة» on. Today's ayah still goes to everyone.
-      const report = await sendToDevices(devices.filter(wantsKhawater), khateraMessage(jobs));
-      logs.push(await logSend(jobs.length === 1 ? `خاطرة ${jobs[0]!.name}` : `${jobs.length} خواطر`, report));
+      // Only devices that kept «تنبيه بالخواطر الجديدة» on, and never the author's own.
+      // Today's ayah still goes to everyone.
+      for (const group of khateraAudiences(jobs, devices.filter(wantsKhawater))) {
+        const report = await sendToDevices(group.devices, khateraMessage(group.jobs));
+        logs.push(await logSend(group.jobs.length === 1 ? `خاطرة ${group.jobs[0]!.name}` : `${group.jobs.length} خواطر`, report));
+      }
     }
 
     if (cairoHourOf(now) >= MORNING_HOUR) {

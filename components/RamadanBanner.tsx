@@ -35,7 +35,7 @@ export function RamadanBanner() {
   if (!copy) return null;
 
   return (
-    <p className={styles.banner} ref={ref}>
+    <p className={styles.banner} ref={ref} data-banner="">
       <span className={styles.dua}>{copy.title}</span>
       {copy.detail && <span className={styles.count}>{copy.detail}</span>}
     </p>

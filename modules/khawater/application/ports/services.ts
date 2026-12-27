@@ -41,7 +41,8 @@ export interface HumanCheck {
 }
 
 export interface Notifier {
-  khateraPublished(khatera: Khatera): Promise<void>;
+  /** `skipDevice`: the author's own push device, which doesn't need to hear about it. */
+  khateraPublished(khatera: Khatera, options?: { skipDevice?: string | null }): Promise<void>;
   dailyAyahSaved(dailyAyah: DailyAyah): Promise<void>;
 }
 

@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { z } from "zod";
+import { DEVICE_COOKIE, readDeviceId } from "@/lib/push/devices";
 import { publishKhatera } from "@/modules/khawater/application/use-cases/publish-khatera";
 import { getFeed } from "@/modules/khawater/application/use-cases/read-khawater";
 import { openRoute } from "@/modules/khawater/interface/guards";
@@ -32,7 +34,8 @@ export async function POST(request: Request) {
   if (route instanceof Response) return route;
   return handle(async () => {
     const input = await parseBody(request, publishBody);
-    const khatera = await publishKhatera(route.deps, { ...input, ip: route.ip, device: route.device });
+    const pushDevice = readDeviceId((await cookies()).get(DEVICE_COOKIE)?.value);
+    const khatera = await publishKhatera(route.deps, { ...input, ip: route.ip, device: route.device, pushDevice });
     return json({ ok: true, khatera }, 201);
   });
 }

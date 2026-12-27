@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { FeedResult } from "../../application/use-cases/read-khawater";
 import type { KhateraWithAyat } from "../../application/views";
@@ -40,6 +40,21 @@ function shareable(item: KhateraWithAyat): Shareable {
  * Wide screens get the same cards as a grid (pure CSS). More cards load near the end.
  */
 const SLOW_SWITCH_MS = 450;
+
+/** Tells each card how far it is from the middle of the deck (-1 to 1, 0 in the middle). */
+function track(deck: HTMLElement, step: number) {
+  if (window.matchMedia("(min-width: 1024px)").matches) return; // grid on wide screens
+  const middle = deck.clientWidth / 2;
+  for (const child of deck.children) {
+    const card = child as HTMLElement;
+    // Layout position (the deck is the offset parent), so the deal-in animation can't skew it.
+    const center = card.offsetLeft - deck.scrollLeft + card.offsetWidth / 2;
+    const d = Math.max(-1, Math.min(1, (center - middle) / step));
+    card.style.setProperty("--track-d", d.toFixed(3));
+    card.style.setProperty("--track-far", Math.abs(d).toFixed(3));
+    card.dataset.tracked = "";
+  }
+}
 const FADE_OUT_MS = 200;
 
 export function SwipeDeck({ initial, initialSort }: Props) {
@@ -110,6 +125,7 @@ export function SwipeDeck({ initial, initialSort }: Props) {
       const first = deck?.firstElementChild as HTMLElement | null;
       if (!deck || !first) return;
       const step = first.offsetWidth + 12;
+      track(deck, step);
       const index = Math.min(items.length - 1, Math.max(0, Math.round(Math.abs(deck.scrollLeft) / step)));
       setFocus(index);
       if (cursor && !loadingMore.current && index >= items.length - 3) void load(sort, cursor);
@@ -117,6 +133,13 @@ export function SwipeDeck({ initial, initialSort }: Props) {
   };
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  // Place every card for the deck's current scroll before the first paint of a new set.
+  useLayoutEffect(() => {
+    const deck = deckRef.current;
+    const first = deck?.firstElementChild as HTMLElement | null;
+    if (deck && first) track(deck, first.offsetWidth + 12);
+  }, [items, round]);
 
   function go(delta: number) {
     const deck = deckRef.current;

@@ -14,6 +14,8 @@ export interface PublishInput {
   ip: string;
   /** «Chrome · Android», for «السجل». */
   device?: string;
+  /** This browser's push device, if it has one: it gets no notification for its own khatera. */
+  pushDevice?: string | null;
 }
 
 /**
@@ -88,7 +90,7 @@ export async function publishKhatera(deps: KhawaterDeps, input: PublishInput): P
     });
 
   if (khatera.status === "published") {
-    await deps.notifier.khateraPublished(khatera).catch((error: unknown) => {
+    await deps.notifier.khateraPublished(khatera, { skipDevice: input.pushDevice }).catch((error: unknown) => {
       deps.log.warn("notify-failed", { reason: error instanceof Error ? error.message : String(error) });
     });
   }

@@ -7,6 +7,7 @@ import type { Verse } from "../../domain/verse";
 import { errorText, khawaterApi } from "../client-api";
 import { toArabicNumber } from "../format";
 import { CloseIcon, SearchIcon } from "../icons";
+import { AyahRowsSkeleton } from "../layout/PageSkeleton";
 import styles from "./Compose.module.css";
 
 const CHUNK = 50;
@@ -264,7 +265,7 @@ export function AyahPicker({ initial, dailyRange, onClose, onNext }: Props) {
               </li>
             );
           })}
-          {(loading || opening) && <li className={styles.note}>بيحمّل…</li>}
+          {(loading || opening) && <AyahRowsSkeleton rows={verses.length === 0 ? 5 : 1} />}
           {error && (
             <li className={styles.note}>
               {error}{" "}

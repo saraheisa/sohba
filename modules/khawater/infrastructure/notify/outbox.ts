@@ -7,6 +7,8 @@ export interface KhateraJob {
   name: string;
   label: string;
   at: string;
+  /** The author's own push device: it is left out of this job's audience. */
+  skipDevice?: string;
 }
 
 export interface Outbox {

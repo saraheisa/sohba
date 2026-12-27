@@ -73,10 +73,12 @@ export class CountingLimiter implements RateLimiter {
 
 export class RecordingNotifier implements Notifier {
   published: Khatera[] = [];
+  skipped: (string | null | undefined)[] = [];
   daily: DailyAyah[] = [];
 
-  async khateraPublished(khatera: Khatera) {
+  async khateraPublished(khatera: Khatera, options?: { skipDevice?: string | null }) {
     this.published.push(khatera);
+    this.skipped.push(options?.skipDevice);
   }
 
   async dailyAyahSaved(value: DailyAyah) {
