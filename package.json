@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/amiri-quran": "6.0.0",
     "@fontsource/aref-ruqaa": "5.3.1",
     "@fontsource/el-messiri": "5.3.1",
     "next": "16.5.1",

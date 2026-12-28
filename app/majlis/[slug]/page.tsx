@@ -6,6 +6,7 @@ import { MajlisAbout } from "@/components/MajlisAbout";
 import { MajlisInfo } from "@/components/MajlisInfo";
 import { PageFrame } from "@/components/PageFrame";
 import { PreviousSessions } from "@/components/PreviousSessions";
+import { SeriesCard } from "@/components/series/SeriesCard";
 import { majlisCatalog, majlisPath } from "@/data/majlis";
 import { loadMajlis } from "@/lib/load-majlis";
 
@@ -46,6 +47,7 @@ export default async function MajlisPage({ params }: MajlisPageProps) {
       <BackLink />
       <MajlisInfo majlis={majlis} />
       <MajlisAbout majlis={majlis} />
+      {majlis.series && <SeriesCard series={majlis.series} />}
       <PreviousSessions
         sessions={majlis.sessions}
         heading={majlis.sessionsHeading}

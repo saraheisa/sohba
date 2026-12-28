@@ -1,0 +1,896 @@
+/* سلسلة «اعرف من أنت». Everything is scoped here: earth browns are the body, gold light is the soul. */
+
+/* "main" so this always wins over the padding of the global .page-shell. */
+main.page {
+  padding: 0;
+  --earth: #8a5a3a;
+  --earth-soft: #efe0cf;
+  --light: #ffd98a;
+  --light-soft: #fdf0cd;
+  --night: #1f2b13;
+  overflow-x: clip;
+  background: var(--color-paper);
+  font-size: 17px;
+  line-height: 1.95;
+}
+
+.page h2,
+.page h3,
+.page p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(100% - 36px, 860px);
+  margin: 0 auto;
+}
+
+.section,
+.night,
+.dusk {
+  padding: 56px 0;
+}
+
+.section + .section {
+  padding-top: 0;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+}
+
+.heading h2 {
+  color: var(--color-olive);
+  font-family: var(--font-heading);
+  font-size: clamp(30px, 7vw, 44px);
+  line-height: 1.5;
+}
+
+.heading p {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.lead {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+/* Verses */
+
+.ayah {
+  display: block;
+}
+
+.ayah q {
+  color: var(--color-olive);
+  font-family: "Amiri Quran", serif;
+  font-size: 24px;
+  line-height: 2.3;
+  quotes: "﴿" "﴾";
+}
+
+.ayah cite {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* Hero */
+
+.hero {
+  position: relative;
+  height: clamp(540px, 88svh, 760px);
+  background: var(--night);
+  color: #fff8ea;
+}
+
+.heroText {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100% - 36px, 860px);
+  margin: 0 auto;
+  padding-top: 20px;
+  text-align: center;
+  text-shadow: 0 2px 16px rgb(20 28 14 / 70%);
+}
+
+.back {
+  align-self: flex-start;
+  padding: 8px 0;
+  color: #f1e6c8;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back::before {
+  margin-inline-end: 6px;
+  content: "→";
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.back:focus-visible,
+.end:focus-visible,
+.feeders button:focus-visible,
+.chips button:focus-visible,
+.emptyJar:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.hero h1 {
+  margin: 12px 0 0;
+  color: #fff3d2;
+  font-family: var(--font-heading);
+  font-size: clamp(54px, 15vw, 104px);
+  line-height: 1.35;
+}
+
+.lessonName {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.hero time {
+  color: #f1e6c8;
+  font-size: 15px;
+}
+
+/* The idea: continues the water under the ship */
+
+.idea {
+  padding: 34px 0 52px;
+  background: linear-gradient(var(--night), #2c3a19);
+  color: #fff8ea;
+}
+
+.idea h2 {
+  color: var(--light);
+  font-size: 17px;
+}
+
+.ideaText {
+  font-size: clamp(21px, 4.6vw, 28px);
+  line-height: 1.9;
+}
+
+.source {
+  color: #d8cfae;
+  font-size: 14px;
+}
+
+/* Body and soul */
+
+.halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 24px;
+  font-weight: 700;
+}
+
+.halves p {
+  padding: 22px 18px;
+}
+
+.earth {
+  background: linear-gradient(var(--earth-soft), #d9b998);
+  color: #4e2f1a;
+}
+
+.light {
+  background: linear-gradient(#fff6da, var(--light));
+  color: #45330c;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.stage {
+  width: min(100%, 480px);
+  border-radius: 28px;
+}
+
+.stage * {
+  transition:
+    transform 800ms cubic-bezier(0.34, 1.25, 0.64, 1),
+    opacity 800ms ease;
+}
+
+.soulSky {
+  opacity: var(--soul);
+}
+
+.claySky {
+  opacity: var(--clay);
+}
+
+/* Lifts towards the light, or sinks into the ground. */
+.person {
+  transform: translateY(calc((var(--clay) * 14 - var(--soul) * 10) * 1px));
+}
+
+.beam {
+  transform: rotate(var(--tilt));
+  transform-origin: 160px 92px;
+}
+
+.soulPan,
+.bodyPan {
+  transform: rotate(calc(var(--tilt) * -1));
+}
+
+.soulPan {
+  transform-origin: 46px 92px;
+}
+
+.bodyPan {
+  transform-origin: 274px 92px;
+}
+
+.panLight {
+  transform: scale(calc(0.7 + var(--soul) * 0.6 - var(--clay) * 0.45));
+  transform-origin: 46px 142px;
+}
+
+.panClay {
+  transform: scale(calc(0.8 + var(--clay) * 0.4 - var(--soul) * 0.35));
+  transform-origin: 274px 153px;
+}
+
+.clay {
+  transform: translateY(calc((1 - var(--clay)) * 214px));
+}
+
+.aura {
+  opacity: calc(var(--soul) * 0.95);
+  transform: scale(calc(0.6 + var(--soul) * 1.4));
+  transform-origin: 160px 112px;
+}
+
+.innerLight {
+  opacity: calc(0.35 + var(--soul) * 0.65 - var(--clay) * 0.35);
+  transform: scale(calc(0.45 + var(--soul) * 1.05 - var(--clay) * 0.4));
+  transform-origin: 160px 112px;
+}
+
+.heart {
+  opacity: calc(1 - var(--clay) * 0.9);
+}
+
+.verdict {
+  display: flex;
+  min-height: 66px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.verdict strong {
+  color: var(--color-olive);
+  font-size: 22px;
+  line-height: 1.6;
+}
+
+/* Raised, so they read as something to press; they go down when pressed. */
+
+.feeders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(100%, 480px);
+}
+
+.feeders button,
+.chips button {
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    translate 120ms ease,
+    box-shadow 120ms ease,
+    background-color 200ms ease;
+}
+
+.feeders button {
+  min-height: 58px;
+  border-radius: 20px;
+  box-shadow: 0 6px 0 var(--edge);
+  font-size: 18px;
+}
+
+.feeders button:hover:not(:disabled) {
+  translate: 0 -2px;
+  box-shadow: 0 8px 0 var(--edge);
+}
+
+.feeders button:active:not(:disabled) {
+  translate: 0 5px;
+  box-shadow: 0 1px 0 var(--edge);
+}
+
+.feeders button:disabled {
+  translate: 0 5px;
+  box-shadow: 0 1px 0 var(--edge);
+  cursor: default;
+  filter: saturate(0.6);
+  opacity: 0.6;
+}
+
+.feedSoul {
+  --edge: #c9973a;
+
+  background: var(--light);
+  color: #45330c;
+}
+
+.feedBody {
+  --edge: #57361f;
+
+  background: var(--earth);
+  color: #fff;
+}
+
+/* Comparison */
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 5px;
+  table-layout: fixed;
+  line-height: 1.7;
+}
+
+.table td:first-child {
+  width: 27%;
+}
+
+.table th,
+.table td {
+  padding: 12px;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.table thead th {
+  border-radius: 20px 20px 6px 6px;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  text-align: center;
+}
+
+.table thead th:nth-child(2) {
+  background: var(--earth);
+  color: #fff;
+}
+
+.table thead th:nth-child(3) {
+  background: var(--light);
+  color: #45330c;
+}
+
+.table tbody th {
+  padding-inline-start: 0;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.table tbody td {
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.table tbody td:nth-child(2) {
+  background: var(--earth-soft);
+}
+
+.table tbody td:nth-child(3) {
+  background: var(--light-soft);
+}
+
+.table tbody tr:last-child td {
+  border-radius: 6px 6px 20px 20px;
+}
+
+/* The void */
+
+.night {
+  background: var(--night);
+  color: #f6eed8;
+}
+
+.night .heading h2,
+.dusk .heading h2 {
+  color: var(--light);
+}
+
+.night .heading p,
+.dusk .heading p {
+  color: #d8cfae;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.jarPlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.night .hint {
+  color: #d8cfae;
+}
+
+.jar {
+  width: min(78%, 290px);
+  overflow: visible;
+  font-family: var(--font-body);
+}
+
+.pebbles circle {
+  fill: #666b49;
+}
+
+.pebbles text {
+  fill: #fff3d2;
+}
+
+.pebbles[data-food="true"] circle {
+  fill: #f3c568;
+}
+
+.pebbles[data-food="true"] text {
+  fill: #3a2a08;
+}
+
+.jarLight {
+  opacity: var(--fed);
+  transform: scale(calc(0.45 + var(--fed) * 0.6));
+  transform-origin: 130px 152px;
+  transition:
+    transform 700ms ease,
+    opacity 700ms ease;
+}
+
+.jarHeart {
+  fill: #141c0e;
+  transition: fill-opacity 500ms ease;
+}
+
+.jarHeart[data-lit="true"] {
+  fill-opacity: 0;
+}
+
+.jarWord {
+  fill: var(--light);
+}
+
+.jarWord[data-lit="true"] {
+  fill: #3a2a08;
+}
+
+.page .jarCount {
+  color: #d8cfae;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Room for the longest message, so the buttons never move under a finger. */
+.page .jarVerdict {
+  display: flex;
+  min-height: 94px;
+  align-items: center;
+  color: var(--light);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.page .jarVerdict[data-refused="true"] {
+  color: #ffb48c;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 8px;
+}
+
+.chips button {
+  --edge: #3f4429;
+
+  min-height: 46px;
+  padding: 6px 16px;
+  border-radius: 16px;
+  background: #757a54;
+  box-shadow: 0 5px 0 var(--edge);
+  color: #fff;
+  font-size: 16px;
+}
+
+.chips .foodChip {
+  --edge: #b88732;
+
+  background: var(--light);
+  color: #45330c;
+}
+
+.chips button:hover {
+  translate: 0 -1px;
+  box-shadow: 0 6px 0 var(--edge);
+}
+
+.chips button:active,
+.chips button[aria-pressed="true"] {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 var(--edge);
+}
+
+.chips button[aria-pressed="true"] {
+  background: #50552f;
+}
+
+.chips .foodChip[aria-pressed="true"] {
+  background: #fff3cf;
+}
+
+.chips button[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+.emptyJar {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  color: #f1e6c8;
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.emptyJar:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Food of the soul: each niche burns brighter than the last */
+
+.foods,
+.fading,
+.states {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foods {
+  display: grid;
+  gap: 30px 40px;
+}
+
+.foods li {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.niche {
+  width: 100%;
+  fill: var(--color-olive);
+  filter: drop-shadow(0 0 var(--shine) rgb(240 178 74 / 85%));
+}
+
+.foods li:nth-child(1) {
+  --shine: 0;
+}
+
+.foods li:nth-child(2) {
+  --shine: 5px;
+}
+
+.foods li:nth-child(3) {
+  --shine: 10px;
+}
+
+.foods li:nth-child(4) {
+  --shine: 17px;
+}
+
+.foods h3,
+.circles h3,
+.states h3 {
+  color: var(--color-ink);
+  font-size: 22px;
+  line-height: 1.6;
+}
+
+/* The substitute: the light goes down, then dawn */
+
+.dusk {
+  padding-bottom: 0;
+  background: linear-gradient(#4a5a28, #1a2410 72%, #1a2410);
+  color: #f6eed8;
+}
+
+.dusk .ayah q {
+  color: #fff3d2;
+}
+
+.dusk .ayah cite {
+  color: #d8cfae;
+}
+
+.fading {
+  display: grid;
+  gap: 24px;
+}
+
+.fading li {
+  position: relative;
+  padding-inline-start: 44px;
+}
+
+.fading li::before {
+  position: absolute;
+  top: 7px;
+  inset-inline-start: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--light);
+  box-shadow: 0 0 22px 7px rgb(255 217 138 / 55%);
+  content: "";
+}
+
+.fading li:nth-child(2)::before {
+  background: #b0975c;
+  box-shadow: 0 0 12px 3px rgb(255 217 138 / 25%);
+}
+
+.fading li:nth-child(3)::before {
+  background: #4d5138;
+  box-shadow: none;
+}
+
+.page .dawn {
+  margin: 34px calc(50% - 50vw) -1px;
+  padding: 110px max(18px, calc(50vw - 430px)) 44px;
+  background: linear-gradient(transparent, #8a7a3c 40%, #f0c578 78%, var(--color-paper));
+  color: var(--color-ink);
+  font-size: clamp(23px, 5.2vw, 32px);
+  font-weight: 700;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.dawn small {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+/* Nafs and soul: two circles that overlap */
+
+.aside {
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.circles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.circles > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(88vw, 330px);
+  aspect-ratio: 1;
+  padding: 0 46px;
+  border-radius: 50%;
+  text-align: center;
+  mix-blend-mode: multiply;
+}
+
+.soulCircle {
+  background: radial-gradient(circle, #fff3d0, #ffdf9b);
+}
+
+.nafsCircle {
+  margin-top: -44px;
+  background: radial-gradient(circle, #f4e4d2, #dcb996);
+}
+
+.circles p {
+  line-height: 1.8;
+}
+
+/* States of the nafs */
+
+.states {
+  display: grid;
+  gap: 32px;
+}
+
+.states li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sea {
+  width: 100%;
+  height: 170px;
+  margin-bottom: 8px;
+  border-radius: 24px;
+  background: linear-gradient(#77823f, #e5b765);
+}
+
+.water {
+  fill: #3f5424;
+}
+
+.waterBack {
+  fill: #5f7034;
+}
+
+.sea[data-state="storm"] {
+  background: linear-gradient(#12180c, #353c24);
+}
+
+.sea[data-state="storm"] .water {
+  fill: #0d1208;
+}
+
+.sea[data-state="storm"] .waterBack {
+  fill: #252d18;
+}
+
+.sea[data-state="swell"] {
+  background: linear-gradient(#39472a, #8d8a55);
+}
+
+.sea[data-state="swell"] .water {
+  fill: #29361a;
+}
+
+.sea[data-state="swell"] .waterBack {
+  fill: #4b5a2f;
+}
+
+.end {
+  align-self: center;
+  margin-top: 28px;
+  padding: 12px 28px;
+  border-radius: 28px;
+  background: var(--color-olive);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.end:hover {
+  background: #2f3f1b;
+}
+
+@media (min-width: 760px) {
+  .section,
+  .night,
+  .dusk {
+    padding: 84px 0;
+  }
+
+  .dusk {
+    padding-bottom: 0;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    gap: 48px;
+  }
+
+  .foods {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .circles {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .circles > div {
+    width: 380px;
+    padding: 0 64px;
+  }
+
+  .nafsCircle {
+    margin-top: 0;
+    margin-inline-start: -52px;
+  }
+
+  .states {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .jarLight {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pebbles {
+    animation: drop 500ms cubic-bezier(0.34, 1.3, 0.64, 1);
+  }
+
+  .feeders[data-touched="false"] button {
+    animation: invite 2.4s ease-in-out infinite;
+  }
+
+  .feeders[data-touched="false"] .feedSoul {
+    animation-delay: 1.2s;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70px);
+  }
+}
+
+@keyframes invite {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-5px);
+  }
+}
