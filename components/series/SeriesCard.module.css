@@ -1,0 +1,71 @@
+.card {
+  overflow: hidden;
+  margin: 8px 0;
+  border-radius: 28px;
+  background: #1f2b13;
+  color: #fff8ea;
+}
+
+.cover {
+  position: relative;
+  height: 310px;
+}
+
+.title {
+  position: relative;
+  margin: 0;
+  padding: 22px 18px 0;
+  color: #fff3d2;
+  font-family: var(--font-heading);
+  font-size: 32px;
+  line-height: 1.4;
+  text-align: center;
+  text-shadow: 0 2px 14px rgb(20 28 14 / 70%);
+}
+
+.lessons {
+  margin: 0;
+  padding: 4px 14px 14px;
+  list-style: none;
+}
+
+.lesson {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: #fbeecb;
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.lesson::after {
+  grid-row: 1 / span 3;
+  grid-column: 2;
+  color: var(--color-olive);
+  font-size: 22px;
+  content: "←";
+}
+
+.lesson:hover {
+  background: #fff8e6;
+}
+
+.lesson:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.lesson strong {
+  font-size: 18px;
+}
+
+.lesson span,
+.lesson time {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
