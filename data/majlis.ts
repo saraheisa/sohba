@@ -74,7 +74,7 @@ export const majlisCatalog: MajlisSummary[] = [
     slug: "tuesday",
     title: "دورة الثلاثاء",
     theme: "أسرار السعادة والاستقرار الزوجي",
-    joinHref: zoomHref,
+    joinHref: "https://meet.google.com/zmx-bdwu-wsn",
     schedule: { day: 2, time: "20:00" },
     archiveLabel: "لقاءات الدورة",
   },
