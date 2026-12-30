@@ -32,6 +32,9 @@ interface Props {
 
 const DRAFT_KEY = "sohba-khatera-draft";
 
+/** True to what is kept: publishing records the browser, device and IP in «السجل» (team only). */
+const PRIVACY_LINE = "بنحتفظ مع الخاطرة بنوع المتصفح والجهاز وعنوان IP، حتى لو من غير اسم. بتظهر لفريق صُحبة بس.";
+
 function readDraft(): string {
   try {
     return window.localStorage.getItem(DRAFT_KEY) ?? "";
@@ -185,6 +188,7 @@ export function ComposeFlow({ start, dailyRange, lastName, turnstileSiteKey }: P
             >
               {busy ? "بننشر…" : editing ? "احفظي التعديل" : "انشري الخاطرة"}
             </button>
+            {!editing && <p className={styles.privacy}>{PRIVACY_LINE}</p>}
           </section>
 
           <aside className={styles.deskPreview} aria-label="معاينة">
@@ -366,6 +370,7 @@ export function ComposeFlow({ start, dailyRange, lastName, turnstileSiteKey }: P
         >
           {busy ? "بننشر…" : editing ? "احفظي التعديل" : "انشري الخاطرة"}
         </button>
+        {!editing && <p className={styles.privacy}>{PRIVACY_LINE}</p>}
       </Sheet>
     </div>
   );

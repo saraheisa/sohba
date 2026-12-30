@@ -727,3 +727,12 @@
     transition: none;
   }
 }
+
+/* What is kept and who sees it: small and quiet under the main button. */
+.privacy {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}

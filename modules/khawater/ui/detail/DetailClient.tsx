@@ -83,6 +83,8 @@ function ReportSheet({ shortId, open, onClose }: { shortId: string; open: boolea
           <button type="button" className={styles.primaryButton} onClick={() => void send()} disabled={state === "sending"}>
             إرسال
           </button>
+          {/* True to what is kept: the report goes to «السجل» with the browser, device and IP. */}
+          <p className={styles.privacy}>البلاغ بيوصل لفريق صُحبة مع نوع المتصفح والجهاز وعنوان IP، ومش بيظهر لصاحبة الخاطرة.</p>
         </>
       )}
     </Sheet>
