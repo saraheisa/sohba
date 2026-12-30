@@ -1,0 +1,59 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #eadfc6;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: background-color 200ms ease;
+}
+
+.row:hover {
+  background: #fffaf0;
+}
+
+.row:focus-visible {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 2px;
+}
+
+.badge {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 20px;
+  background: #f6ecd6;
+  color: var(--color-olive);
+  font-weight: 700;
+}
+
+.badge[data-kind="daily-ayah"] {
+  background: var(--color-olive);
+  color: var(--color-gold);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+}
+
+.time {
+  color: var(--color-muted);
+  font-size: 12px;
+}

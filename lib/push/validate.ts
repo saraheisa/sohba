@@ -51,6 +51,11 @@ export function parseMajlisChoice(value: unknown): string[] | null {
   return [...new Set(picked)];
 }
 
+/** The new-khawater switch, or null when the browser didn't send one (keep what is stored). */
+export function parseKhawaterChoice(value: unknown): boolean | null {
+  return typeof value === "boolean" ? value : null;
+}
+
 /** "Chrome · macOS" from a user agent, so the admin can tell devices apart without storing the raw UA. */
 export function deviceLabel(userAgent: string | null): string {
   const ua = userAgent ?? "";

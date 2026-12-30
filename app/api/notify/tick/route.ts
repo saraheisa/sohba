@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { dispatchDueReminders } from "@/lib/push/dispatch";
 import { pushConfigured } from "@/lib/push/config";
 import { fail, json } from "@/lib/http";
+import { runKhawaterJobs } from "@/modules/khawater/container";
 
 /**
  * For an external cron (every minute). It both keeps a sleepy host awake and runs the
@@ -29,7 +30,14 @@ function authorized(request: Request): boolean {
 async function handle(request: Request) {
   if (!authorized(request)) return fail(401, "unauthorized");
   if (!pushConfigured()) return fail(503, "push-not-configured");
-  const logs = await dispatchDueReminders();
+  const [reminders, khawater] = await Promise.all([
+    dispatchDueReminders(),
+    runKhawaterJobs().catch((error: unknown) => {
+      console.error("[khawater] notification jobs failed", error);
+      return [];
+    }),
+  ]);
+  const logs = [...reminders, ...khawater];
   return json({ ok: true, dispatched: logs.map(({ label, sent, failed, removed }) => ({ label, sent, failed, removed })) });
 }
 

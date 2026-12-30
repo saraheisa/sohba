@@ -26,6 +26,7 @@ export function readDeviceId(value: string | undefined): string | null {
 interface SyncInput {
   subscription: BrowserSubscription;
   majlis: string[] | null;
+  khawater: boolean | null;
   /** Endpoint the browser had before it re-subscribed (key rotation, pushsubscriptionchange). */
   previousEndpoint: string | null;
   cookieId: string | null;
@@ -49,6 +50,7 @@ export async function syncDevice(input: SyncInput): Promise<{ device: DeviceReco
     endpoint: input.subscription.endpoint,
     keys: input.subscription.keys,
     majlis: input.majlis ?? existing?.majlis ?? allMajlisSlugs(),
+    khawater: input.khawater ?? existing?.khawater ?? false,
     label: input.label,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
@@ -60,7 +62,8 @@ export async function syncDevice(input: SyncInput): Promise<{ device: DeviceReco
     existing.keys.auth === device.keys.auth &&
     existing.keys.p256dh === device.keys.p256dh &&
     existing.label === device.label &&
-    existing.majlis.join() === device.majlis.join();
+    existing.majlis.join() === device.majlis.join() &&
+    existing.khawater === device.khawater;
 
   if (!unchanged) await store.putDevice(device);
   return { device: unchanged ? existing : device, created: !existing };
@@ -83,4 +86,9 @@ export async function resolveOwnDevice(cookieId: string | null, endpoint: string
   if (!cookieId) return null;
   const device = await pushStore().getDevice(cookieId);
   return device && device.endpoint === endpoint ? device : null;
+}
+
+/** Devices that want a push for each new khatera. */
+export function wantsKhawater(device: DeviceRecord): boolean {
+  return device.khawater === true;
 }

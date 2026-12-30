@@ -1,0 +1,132 @@
+/* Shown from 1024px up only; on phones today's ayah lives on its own tab. */
+.banner {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 22px;
+    border-radius: 26px;
+    background: #1f2a12;
+    color: #fbf7ee;
+    box-shadow: 0 14px 30px rgb(31 22 12 / 20%);
+  }
+}
+
+.play {
+  display: flex;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 28px;
+  background: var(--color-gold);
+  color: #1f2a12;
+  cursor: pointer;
+  transition: transform 200ms ease;
+}
+
+.play:active {
+  transform: scale(0.94);
+}
+
+.text {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  color: #e9d3a6;
+  font-size: 13px;
+}
+
+.ayah {
+  margin: 0;
+  font-family: var(--font-quran);
+  font-size: 26px;
+  line-height: 1.9;
+}
+
+.track {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(251 247 238 / 20%);
+}
+
+.track span {
+  display: block;
+  height: 3px;
+  background: var(--color-gold);
+  transition: width 300ms linear;
+}
+
+.bars {
+  display: flex;
+  height: 24px;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.bars span {
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--color-gold);
+  transform-origin: bottom;
+  animation: eq 900ms ease-in-out infinite alternate;
+}
+
+.bars span:nth-child(2) {
+  animation-delay: 250ms;
+}
+
+.bars span:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.bars span:nth-child(4) {
+  animation-delay: 380ms;
+}
+
+@keyframes eq {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+
+.write {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--color-paper);
+  color: var(--color-olive);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.play:focus-visible,
+.write:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars span,
+  .play {
+    animation: none;
+    transition: none;
+  }
+}

@@ -39,9 +39,7 @@ const CHOICE_KEY = "sohba-push-majlis";
 function savedChoice(): string[] | undefined {
   try {
     const value: unknown = JSON.parse(window.localStorage.getItem(CHOICE_KEY) ?? "null");
-    return Array.isArray(value) && value.every((slug) => allSlugs.includes(slug)) && value.length > 0
-      ? (value as string[])
-      : undefined;
+    return Array.isArray(value) && value.every((slug) => allSlugs.includes(slug)) ? (value as string[]) : undefined;
   } catch {
     return undefined;
   }
@@ -55,6 +53,31 @@ function rememberChoice(choice: string[]): void {
   }
 }
 
+/** Same idea for the new-khawater switch. Missing means off. */
+const KHAWATER_KEY = "sohba-push-khawater";
+
+function savedKhawater(): boolean | undefined {
+  try {
+    const value = window.localStorage.getItem(KHAWATER_KEY);
+    return value === "1" ? true : value === "0" ? false : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function rememberKhawater(on: boolean): void {
+  try {
+    window.localStorage.setItem(KHAWATER_KEY, on ? "1" : "0");
+  } catch {
+    // private mode: the server copy still works
+  }
+}
+
+function remember(result: { majlis: string[]; khawater: boolean }): void {
+  rememberChoice(result.majlis);
+  rememberKhawater(result.khawater);
+}
+
 /**
  * The whole lifecycle of "notifications on this device", shared by the public opt-in
  * card and the admin page: support detection, worker registration, permission,
@@ -65,6 +88,7 @@ export function usePushDevice() {
   const [phase, setPhase] = useState<PushPhase>("checking");
   const [busy, setBusy] = useState<PushBusy>(null);
   const [majlis, setMajlis] = useState<string[]>(allSlugs);
+  const [khawater, setKhawater] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<PushNotice>(null);
   const [received, setReceived] = useState<ReceivedPush | null>(null);
@@ -105,6 +129,7 @@ export function usePushDevice() {
           subscription.current = null;
           if (!cancelled) {
             setMajlis(savedChoice() ?? allSlugs);
+            setKhawater(savedKhawater() ?? false);
             setPhase(permission === "denied" ? "denied" : "off");
           }
           return;
@@ -118,11 +143,12 @@ export function usePushDevice() {
           previousEndpoint = renewed.previousEndpoint;
         }
 
-        const result = await syncDevice(current, { previousEndpoint, majlis: savedChoice() });
-        rememberChoice(result.majlis);
+        const result = await syncDevice(current, { previousEndpoint, majlis: savedChoice(), khawater: savedKhawater() });
+        remember(result);
         subscription.current = current;
         if (!cancelled) {
           setMajlis(result.majlis);
+          setKhawater(result.khawater);
           setPhase("on");
         }
       } catch (failure) {
@@ -180,33 +206,34 @@ export function usePushDevice() {
 
   /** Call from a click handler. */
   const enable = useCallback(
-    (choice: string[] = majlis) =>
+    (choice: string[] = majlis, wantKhawater: boolean = khawater) =>
       run("enable", async () => {
         const reg = registration.current ?? (await registerWorker());
         const key = publicKey.current ?? (await fetchPublicKey());
         registration.current = reg;
         publicKey.current = key;
         let { subscription: created, previousEndpoint } = await subscribe(reg, key);
-        let result = await syncDevice(created, { majlis: choice, previousEndpoint, welcome: true });
+        let result = await syncDevice(created, { majlis: choice, khawater: wantKhawater, previousEndpoint, welcome: true });
         if (result.welcome === "gone") {
           // The push service rejected this brand-new subscription (it happens, rarely) and
           // the server dropped it. Never report "on" for a dead subscription: get a fresh
           // one once (permission is granted by now, so no prompt), and verify it again.
           await created.unsubscribe().catch(() => undefined);
           created = (await subscribe(reg, key)).subscription;
-          result = await syncDevice(created, { majlis: choice, welcome: true });
+          result = await syncDevice(created, { majlis: choice, khawater: wantKhawater, welcome: true });
           if (result.welcome === "gone") {
             await created.unsubscribe().catch(() => undefined);
             throw new PushFlowError("push-service", "fresh subscription rejected twice");
           }
         }
         subscription.current = created;
-        rememberChoice(result.majlis);
+        remember(result);
         setMajlis(result.majlis);
+        setKhawater(result.khawater);
         setPhase("on");
         setNotice(result.welcome === "sent" ? "welcome-sent" : result.welcome === "failed" ? "welcome-failed" : null);
       }),
-    [majlis, run],
+    [khawater, majlis, run],
   );
 
   const disable = useCallback(
@@ -222,18 +249,21 @@ export function usePushDevice() {
   );
 
   const saveMajlis = useCallback(
-    (choice: string[]) => {
+    (choice: string[], wantKhawater: boolean = khawater) => {
       setMajlis(choice);
+      setKhawater(wantKhawater);
       const current = subscription.current;
-      if (!current || choice.length === 0) return Promise.resolve();
+      // Nothing left to hear about: keep the stored choice; the card asks to pick one or turn off.
+      if (!current || (choice.length === 0 && !wantKhawater)) return Promise.resolve();
       return run("save", async () => {
-        const result = await syncDevice(current, { majlis: choice });
-        rememberChoice(result.majlis);
+        const result = await syncDevice(current, { majlis: choice, khawater: wantKhawater });
+        remember(result);
         setMajlis(result.majlis);
+        setKhawater(result.khawater);
         setNotice("saved");
       });
     },
-    [run],
+    [khawater, run],
   );
 
   const test = useCallback(
@@ -253,6 +283,8 @@ export function usePushDevice() {
     phase,
     busy,
     majlis,
+    /** Whether this device gets a push for each new khatera. */
+    khawater,
     error,
     notice,
     received,

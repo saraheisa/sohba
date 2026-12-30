@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import { CompactHeader } from "@/components/CompactHeader";
 import { PushOptInPopup } from "@/components/PushOptInPopup";
 import { WelcomeEntry } from "@/components/WelcomeEntry";
@@ -7,6 +8,7 @@ import { PageFrame } from "@/components/PageFrame";
 import { ResourceSection } from "@/components/ResourceSection";
 import { SecretDoor } from "@/components/SecretDoor";
 import { resourceSections } from "@/data/resources";
+import { KhawaterHomeCard } from "@/modules/khawater/ui/home/KhawaterHomeCard";
 
 export default function HomePage() {
   return (
@@ -26,8 +28,13 @@ export default function HomePage() {
         <LocalTimezone />
       </p>
       <p className="tap-note">👆 اضغطي على أي كارت وهيفتح لك الرابط مباشرة</p>
-      <WelcomeEntry />
-      <PushOptInPopup />
+      <div className="home-actions">
+        <WelcomeEntry />
+        <PushOptInPopup />
+      </div>
+      <Suspense fallback={null}>
+        <KhawaterHomeCard />
+      </Suspense>
       {resourceSections.map((section) => (
         <ResourceSection key={section.title} section={section} />
       ))}

@@ -2,9 +2,11 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { LoadingGate } from "@/components/LoadingGate";
 import { RamadanBanner } from "@/components/RamadanBanner";
+import { AudioProvider } from "@/modules/khawater/ui/audio/AudioDock";
 import "@fontsource/aref-ruqaa/arabic-700.css";
 import "@fontsource/el-messiri/arabic-400.css";
 import "@fontsource/el-messiri/arabic-700.css";
+import "@fontsource/amiri-quran/arabic-400.css";
 import "./globals.css";
 import "./view-transitions.css";
 
@@ -88,10 +90,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             background: "#fbf7ee",
           }}
         />
-        <LoadingGate>
-          <RamadanBanner />
-          {children}
-        </LoadingGate>
+        <AudioProvider>
+          <LoadingGate>
+            <RamadanBanner />
+            {children}
+          </LoadingGate>
+        </AudioProvider>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
