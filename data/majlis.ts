@@ -26,6 +26,20 @@ export interface MajlisSummary {
   archiveLabel?: string;
 }
 
+export interface SeriesLesson {
+  date: string;
+  title: string;
+  summary: string;
+  href: string;
+}
+
+/** A set of lessons with their own illustrated pages. */
+export interface Series {
+  title: string;
+  source: string;
+  lessons: SeriesLesson[];
+}
+
 export interface MajlisDetail {
   host: string;
   place?: string;
@@ -36,6 +50,7 @@ export interface MajlisDetail {
   sessionsHeading?: string;
   sessionsOrder?: "newest" | "oldest";
   sessions: Session[];
+  series?: Series;
 }
 
 export interface Majlis extends MajlisSummary, MajlisDetail {}
@@ -59,7 +74,7 @@ export const majlisCatalog: MajlisSummary[] = [
     slug: "tuesday",
     title: "دورة الثلاثاء",
     theme: "أسرار السعادة والاستقرار الزوجي",
-    joinHref: zoomHref,
+    joinHref: "https://meet.google.com/zmx-bdwu-wsn",
     schedule: { day: 2, time: "20:00" },
     archiveLabel: "لقاءات الدورة",
   },
