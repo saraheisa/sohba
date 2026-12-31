@@ -57,7 +57,7 @@ export function dispatchDueReminders(now = new Date()): Promise<DispatchLog[]> {
         console.error(`[push] could not load devices or text for ${plan.key}`, error);
         continue;
       }
-      const ttl = Math.round((plan.until.getTime() - now.getTime()) / 1000);
+      const ttl = Math.round((plan.deliverUntil.getTime() - now.getTime()) / 1000);
       const report = await sendToDevices(recipients, reminderMessage(plan.majlis, plan.kind, plan.dayKey, ttl, saved)).catch(
         (error: unknown): SendReport => ({
           sent: 0,

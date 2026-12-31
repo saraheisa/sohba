@@ -49,8 +49,8 @@ export const reminderKindLabels: Record<ReminderKind, string> = {
 };
 
 /**
- * The real reminder. `ttlSeconds` keeps a late device from getting "starts in a minute"
- * an hour after the majlis began. `saved` is the admin's text (loadSavedTemplates), read
+ * The real reminder. `ttlSeconds` keeps a late device from getting it long after the
+ * majlis began. `saved` is the admin's text (loadSavedTemplates), read
  * right before sending; stages without any use the default.
  */
 export function reminderMessage(
@@ -82,7 +82,8 @@ export function reminderMessage(
     payload: { ...payload, url, tag, kind: "reminder", sentAt },
     ttl: Math.max(MINUTE, ttlSeconds),
     urgency: kind === "morning" ? "normal" : "high",
-    topic: topicFor(tag),
+    // "soon" and "now" share a topic: a phone that was offline for both gets only the latest one.
+    topic: topicFor(kind === "morning" ? tag : `${majlis.slug}-start-${dayKey}`),
   };
 }
 
