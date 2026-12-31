@@ -18,7 +18,7 @@ import {
 
 export type PushPhase = "checking" | "server-off" | "off" | "on" | "denied";
 export type PushBusy = "enable" | "disable" | "save" | "test" | null;
-export type PushNotice = "welcome-sent" | "welcome-failed" | "test-sent" | "saved" | "disabled" | null;
+export type PushNotice = "welcome-sent" | "welcome-failed" | "moved" | "test-sent" | "saved" | "disabled" | null;
 
 export interface ReceivedPush {
   title: string;
@@ -146,6 +146,7 @@ export function usePushDevice() {
         const result = await syncDevice(current, { previousEndpoint, majlis: savedChoice(), khawater: savedKhawater() });
         remember(result);
         subscription.current = current;
+        if (result.welcome === "moved" && !cancelled) setNotice("moved");
         if (!cancelled) {
           setMajlis(result.majlis);
           setKhawater(result.khawater);
@@ -231,7 +232,15 @@ export function usePushDevice() {
         setMajlis(result.majlis);
         setKhawater(result.khawater);
         setPhase("on");
-        setNotice(result.welcome === "sent" ? "welcome-sent" : result.welcome === "failed" ? "welcome-failed" : null);
+        setNotice(
+          result.welcome === "sent"
+            ? "welcome-sent"
+            : result.welcome === "moved"
+              ? "moved"
+              : result.welcome === "failed"
+                ? "welcome-failed"
+                : null,
+        );
       }),
     [khawater, majlis, run],
   );

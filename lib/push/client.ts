@@ -1,4 +1,5 @@
 /** Browser-only helpers for the push lifecycle. Server code lives in the sibling files. */
+import { pendingMoveToken, settleMove } from "@/lib/site-move";
 
 export type PushEnvironment =
   | "supported"
@@ -18,6 +19,7 @@ export class PushFlowError extends Error {
       | "worker"
       | "not-registered"
       | "rate-limited"
+      | "moved"
       | "unknown",
     message?: string,
   ) {
@@ -163,6 +165,7 @@ async function call<T>(url: string, method: string, body: unknown): Promise<T> {
   const data = (await response.json().catch(() => ({}))) as T & { error?: string };
   if (response.status === 503) throw new PushFlowError("server-off");
   if (response.status === 429) throw new PushFlowError("rate-limited");
+  if (response.status === 409 && data.error === "moved") throw new PushFlowError("moved");
   if (response.status === 404 && data.error === "device-not-registered") throw new PushFlowError("not-registered");
   if (!response.ok) throw new PushFlowError("unknown", data.error ?? `HTTP ${response.status}`);
   return data;
@@ -172,7 +175,8 @@ export interface SyncResult {
   majlis: string[];
   khawater: boolean;
   created: boolean;
-  welcome: "sent" | "failed" | "gone" | "skipped";
+  /** "moved": the reminders came over from the old address, and the old device is gone. */
+  welcome: "sent" | "moved" | "failed" | "gone" | "skipped";
 }
 
 export function syncDevice(
@@ -185,7 +189,18 @@ export function syncDevice(
     khawater: options.khawater,
     previousEndpoint: options.previousEndpoint ?? null,
     welcome: options.welcome ?? false,
-  });
+    moveToken: pendingMoveToken(),
+  }).then(
+    (result) => {
+      settleMove(result.welcome);
+      return result;
+    },
+    async (error: unknown) => {
+      // Already switched to the new address: this leftover would bring every reminder twice.
+      if (error instanceof PushFlowError && error.code === "moved") await subscription.unsubscribe().catch(() => undefined);
+      throw error;
+    },
+  );
 }
 
 export async function forgetDevice(subscription: PushSubscription): Promise<void> {
@@ -216,6 +231,8 @@ export function errorText(error: unknown): string {
       return "المتصفح ما قدرش يجهّز التذكير. حدّثي الصفحة وجرّبي تاني.";
     case "rate-limited":
       return "استني دقايق قبل التجربة الجاية 🙏";
+    case "moved":
+      return "التذكير اتنقل لعنوان صُحبة الجديد.";
     case "not-registered":
       return "الجهاز ده مش متسجل عندنا. اقفلي التذكير وفعّليه تاني.";
     default:

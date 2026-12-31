@@ -33,6 +33,8 @@ export interface DeviceRecord extends BrowserSubscription {
   label: string;
   createdAt: string;
   updatedAt: string;
+  /** Host it subscribed on. Missing on records from before the move to joinsohba.com. */
+  site?: string;
 }
 
 export type MessageKind = "reminder" | "test" | "welcome" | "announcement" | "khatera" | "daily-ayah";

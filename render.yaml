@@ -1,8 +1,9 @@
 # Render Blueprint for Sohba: Dashboard → New → Blueprint → pick this repo.
 #
 # The site used to be a Static Site. Push reminders need a running Node server, so this
-# is a Web Service. To keep https://sohba.onrender.com, delete the old Static Site first
-# (the onrender.com subdomain comes from the service name), then apply this Blueprint.
+# is a Web Service. The site's address is https://joinsohba.com (Settings → Custom Domains).
+# Keep the Render subdomain (sohba.onrender.com) enabled: members who turned reminders on
+# there keep getting them only while it answers, and the cron job calls it.
 #
 # Values marked `sync: false` are asked for once in the dashboard when the Blueprint is
 # applied and are never stored in git.
@@ -30,9 +31,18 @@ services:
         sync: false
       # Must be https: or a real mailto:. Apple (Safari) rejects anything with localhost.
       - key: VAPID_SUBJECT
-        value: https://sohba.onrender.com
+        value: https://joinsohba.com
+      # The address in links, previews and the sitemap, and where a move leads. Read at build
+      # time too, so after changing it choose "Save, rebuild, and deploy".
       - key: SITE_URL
-        value: https://sohba.onrender.com
+        value: https://joinsohba.com
+
+      # ── Moving from the old address ── see docs/moving-address.md
+      - key: OLD_SITE_HOSTS
+        value: sohba.onrender.com
+      # off | gentle | everyone. Set in the dashboard, so a Blueprint sync never changes it.
+      - key: SITE_MOVE
+        sync: false
 
       # ── Subscriptions storage ── Render's disk is wiped on every deploy, so on the free
       # plan subscriptions live in Upstash Redis (free tier is plenty). Create a database
@@ -48,7 +58,7 @@ services:
 
       # ── Scheduling ── the server checks every 30s while awake, but free instances sleep
       # after 15 idle minutes. Point a free external cron (e.g. cron-job.org) at
-      #   GET https://sohba.onrender.com/api/notify/tick   every minute
+      #   GET https://sohba.onrender.com/api/notify/tick   every minute (either address works)
       # with header   Authorization: Bearer <CRON_SECRET>   (copy the value from the dashboard),
       # or, if the cron service can't send headers:  .../api/notify/tick?key=<CRON_SECRET>
       # (then use a letters-and-digits secret, since generated ones can contain + / =).

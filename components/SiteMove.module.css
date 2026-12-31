@@ -1,0 +1,105 @@
+/* A card at the bottom of every page on the old address. Under the reminders dialog (40). */
+.card {
+  position: fixed;
+  inset-inline: 12px;
+  /* --dock-space: room for a bar at the bottom of the screen, where a page has one. */
+  bottom: calc(12px + var(--dock-space, 0px) + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 480px;
+  max-height: 80vh;
+  margin-inline: auto;
+  padding: 18px 20px 12px;
+  overflow: auto;
+  border: 1.5px solid var(--color-gold);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgb(31 22 12 / 18%);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-olive);
+  font-family: var(--font-heading);
+  font-size: 21px;
+}
+
+.copy,
+.error {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.copy {
+  color: var(--color-ink);
+}
+
+.steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 22px;
+  color: var(--color-ink);
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: start;
+}
+
+.steps small {
+  display: block;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.error {
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: #fbeee9;
+  color: #8a3b2a;
+  font-size: 14px;
+}
+
+.primary {
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-olive);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary:hover:not(:disabled) {
+  background: #2f3f1b;
+}
+
+.primary:disabled,
+.link:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.link {
+  align-self: center;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.primary:focus-visible,
+.link:focus-visible {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 2px;
+}

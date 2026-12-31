@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { SITE_URL } from "@/lib/site";
+import { SiteMove } from "@/components/SiteMove";
 import { LoadingGate } from "@/components/LoadingGate";
 import { RamadanBanner } from "@/components/RamadanBanner";
 import { AudioProvider } from "@/modules/khawater/ui/audio/AudioDock";
@@ -18,7 +20,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sohba.onrender.com"),
+  metadataBase: new URL(SITE_URL),
   title: "صُحبة | روابط ثابتة",
   description,
   alternates: { canonical: "/" },
@@ -47,8 +49,8 @@ const organizationJsonLd = {
   "@type": "Organization",
   name: "صُحبة",
   alternateName: "Sohba",
-  url: "https://sohba.onrender.com/",
-  logo: "https://sohba.onrender.com/logo.jpg",
+  url: `${SITE_URL}/`,
+  logo: `${SITE_URL}/logo.jpg`,
   description,
 };
 
@@ -100,6 +102,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
+        <SiteMove home={SITE_URL} />
       </body>
     </html>
   );
