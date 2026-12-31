@@ -1,4 +1,4 @@
-export const SITE_URL = (process.env.SITE_URL ?? "https://sohba.onrender.com").replace(/\/$/, "");
+import { SITE_URL } from "@/lib/site";
 
 export interface VapidConfig {
   publicKey: string;

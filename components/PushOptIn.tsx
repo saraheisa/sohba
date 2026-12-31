@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { majlisCatalog } from "@/data/majlis";
 import { NotificationHelp } from "@/components/NotificationHelp";
+import { isIos } from "@/lib/push/client";
 import type { PushDevice } from "@/lib/push/use-push-device";
+import { useSiteMove } from "@/lib/use-site-move";
 import { formatCairoSchedule } from "@/lib/schedule";
 import styles from "./PushOptIn.module.css";
 
@@ -87,6 +89,16 @@ export function PushOptIn({ push }: { push: PushDevice }) {
               بعتنالك تنبيه ترحيب دلوقتي ✨ لو ما ظهرش، افتحي «مجاش تنبيه؟».
             </p>
           )}
+          {push.notice === "welcome-sent" && isIos() && (
+            <p className={styles.note}>
+              لو وصلك التنبيه وعندك أيقونة صُحبة القديمة على الشاشة، امسحيها علشان التذكير ما يوصلكيش مرتين.
+            </p>
+          )}
+          {push.notice === "moved" && (
+            <p className={styles.good} role="status">
+              التذكير اتنقل للعنوان الجديد 🌿 وبعتنالك تنبيه دلوقتي للتأكيد.
+            </p>
+          )}
           {push.notice === "welcome-failed" && (
             <p className={styles.error} role="status">
               الجهاز اتسجل، بس تنبيه الترحيب ما اتبعتش. جرّبي «ابعتي تنبيه تجربة» كمان شوية.
@@ -137,7 +149,7 @@ export function PushOptIn({ push }: { push: PushDevice }) {
           <p className={styles.copy}>
             {push.notice === "disabled"
               ? "التذكير اتقفل على الجهاز ده. تقدري ترجّعيه في أي وقت 🤍"
-              : "فعّلي التذكير علشان يوصلك تنبيه لطيف يوم المجلس، من غير ما يفوتك اللقاء."}
+              : <WhyEnable />}
           </p>
           <MajlisChoice value={selected} onChange={saveChoice} disabled={push.busy !== null || push.phase === "checking"} />
           <button
@@ -159,4 +171,10 @@ export function PushOptIn({ push }: { push: PushDevice }) {
       )}
     </div>
   );
+}
+
+function WhyEnable() {
+  return useSiteMove().arrived
+    ? "فاضل خطوة واحدة: اضغطي «فعّلي التذكير» علشان ينتقل معاكِ للعنوان الجديد. اختياراتك زي ما هي."
+    : "فعّلي التذكير علشان يوصلك تنبيه لطيف يوم المجلس، من غير ما يفوتك اللقاء.";
 }

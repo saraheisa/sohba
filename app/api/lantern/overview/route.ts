@@ -2,6 +2,7 @@ import { majlisCatalog } from "@/data/majlis";
 import { guardAdmin } from "@/lib/admin/session";
 import type { LanternOverview } from "@/lib/admin/types";
 import { json } from "@/lib/http";
+import { SITE_HOST, oldSiteHosts } from "@/lib/site";
 import { configIssues, pushConfigured } from "@/lib/push/config";
 import { LAST_TICK_META } from "@/lib/push/dispatch";
 import { reminderKindLabels } from "@/lib/push/messages";
@@ -19,6 +20,8 @@ export async function GET(request: Request) {
     store.getMeta(LAST_TICK_META),
   ]);
 
+  // Records from before the move carry no host, and all of them were made on the old address.
+  const moved = devices.filter((device) => device.site === SITE_HOST).length;
   const issues = configIssues();
   if (storeMayBeEphemeral()) {
     issues.push({
@@ -46,6 +49,7 @@ export async function GET(request: Request) {
           return acc;
         }, {}),
       ).map(([label, count]) => ({ label, count })),
+      move: oldSiteHosts().length > 0 ? { moved, waiting: devices.length - moved } : null,
     },
     upcoming: upcomingReminders(new Date(), 6).map((plan) => ({
       key: plan.key,

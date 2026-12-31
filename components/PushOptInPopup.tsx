@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PushOptIn } from "@/components/PushOptIn";
 import { usePushDevice } from "@/lib/push/use-push-device";
+import { useSiteMove } from "@/lib/use-site-move";
 import styles from "./PushOptInPopup.module.css";
 
 const DISMISS_KEY = "sohba-push-popup-dismissed";
@@ -29,17 +30,20 @@ function rememberDismissed() {
 
 export function PushOptInPopup() {
   const push = usePushDevice();
+  const move = useSiteMove();
   const closeRef = useRef<HTMLButtonElement>(null);
   const dismissed = useSyncExternalStore(subscribeToNothing, wasDismissed, () => true);
   const [open, setOpen] = useState(false);
   const [autoOpened, setAutoOpened] = useState(false);
 
-  const available = push.environment !== "server" && push.phase !== "server-off";
+  // On the old address only members who already have reminders see this; nobody new starts there.
+  const leaving = move.status !== "home" && push.phase !== "on" && !open;
+  const available = push.environment !== "server" && push.phase !== "server-off" && !leaving;
   const readyToPrompt =
     available &&
-    !dismissed &&
+    (!dismissed || move.arrived || push.notice === "moved") &&
     push.phase !== "checking" &&
-    push.phase !== "on" &&
+    (push.phase !== "on" || push.notice === "moved") &&
     (push.environment === "supported" ||
       push.environment === "ios-needs-install" ||
       push.environment === "in-app-browser");

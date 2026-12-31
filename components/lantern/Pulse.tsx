@@ -40,6 +40,11 @@ export function Pulse({ overview, now }: PanelProps) {
           {overview.totals.byMajlis.map((item) => `${item.title}: ${item.devices}`).join(" · ")}
         </p>
       )}
+      {overview.totals.move && (
+        <p className={styles.note}>
+          على العنوان الجديد: {overview.totals.move.moved} · لسه على القديم: {overview.totals.move.waiting}
+        </p>
+      )}
       {overview.totals.byLabel.length > 0 && (
         <p className={styles.fine}>{overview.totals.byLabel.map((item) => `${item.label} (${item.count})`).join(" · ")}</p>
       )}
