@@ -13,6 +13,8 @@ export interface LanternOverview {
     devices: number;
     byMajlis: { slug: string; title: string; devices: number }[];
     byLabel: { label: string; count: number }[];
+    /** While the site is moving: devices on the new address, and still on an old one. */
+    move: { moved: number; waiting: number } | null;
   };
   upcoming: { key: string; at: string; label: string }[];
   logs: DispatchLog[];

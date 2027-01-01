@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { DeviceMovedError, hasMovedAway } from "@/lib/push/move";
 import { pushStore } from "@/lib/push/store";
 import type { BrowserSubscription, DeviceRecord } from "@/lib/push/types";
 import { allMajlisSlugs } from "@/lib/push/validate";
@@ -30,6 +31,10 @@ interface SyncInput {
   previousEndpoint: string | null;
   cookieId: string | null;
   label: string;
+  /** Host the browser is on. */
+  site: string;
+  /** She pressed the button just now, as opposed to the page checking in by itself. */
+  asked: boolean;
 }
 
 /**
@@ -43,6 +48,11 @@ export async function syncDevice(input: SyncInput): Promise<{ device: DeviceReco
     (input.previousEndpoint ? await store.findDeviceByEndpoint(input.previousEndpoint) : null) ??
     (input.cookieId ? await store.getDevice(input.cookieId) : null);
 
+  if (!existing && !input.asked) {
+    const endpoints = [input.subscription.endpoint, input.previousEndpoint];
+    if (await hasMovedAway(endpoints, input.cookieId)) throw new DeviceMovedError();
+  }
+
   const now = new Date().toISOString();
   const device: DeviceRecord = {
     id: existing?.id ?? randomUUID(),
@@ -52,11 +62,13 @@ export async function syncDevice(input: SyncInput): Promise<{ device: DeviceReco
     label: input.label,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
+    site: input.site,
   };
 
   const unchanged =
     existing &&
     existing.endpoint === device.endpoint &&
+    existing.site === device.site &&
     existing.keys.auth === device.keys.auth &&
     existing.keys.p256dh === device.keys.p256dh &&
     existing.label === device.label &&
