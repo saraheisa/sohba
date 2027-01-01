@@ -14,11 +14,16 @@ export interface PlannedReminder {
   at: Date;
   /** After this it is too late to be useful, so it is skipped rather than sent late. */
   until: Date;
+  /** How long the push service keeps it for a phone that is offline or saving battery. */
+  deliverUntil: Date;
   /** When the majlis starts. */
   start: Date;
 }
 
 const MINUTE = 60_000;
+
+/** A late member can still join, so the two reminders near the start wait for her phone this long after it. */
+const DELIVER_AFTER_START_MINUTES = 30;
 
 interface CairoDate {
   year: number;
@@ -55,18 +60,21 @@ function plannedForDay(date: CairoDate): PlannedReminder[] {
     const soon = new Date(start.getTime() - 30 * MINUTE);
     const now = new Date(start.getTime() - MINUTE);
     const base = { majlis, dayKey, start };
+    const deliverUntil = new Date(start.getTime() + DELIVER_AFTER_START_MINUTES * MINUTE);
 
     if (morning.getTime() < soon.getTime()) {
+      const until = new Date(Math.min(soon.getTime(), morning.getTime() + 4 * 60 * MINUTE));
       plans.push({
         ...base,
         key: `${dayKey}:${majlis.slug}:morning`,
         kind: "morning",
         at: morning,
-        until: new Date(Math.min(soon.getTime(), morning.getTime() + 4 * 60 * MINUTE)),
+        until,
+        deliverUntil: until,
       });
     }
-    plans.push({ ...base, key: `${dayKey}:${majlis.slug}:soon`, kind: "soon", at: soon, until: new Date(start.getTime() - 10 * MINUTE) });
-    plans.push({ ...base, key: `${dayKey}:${majlis.slug}:now`, kind: "now", at: now, until: new Date(start.getTime() + 5 * MINUTE) });
+    plans.push({ ...base, key: `${dayKey}:${majlis.slug}:soon`, kind: "soon", at: soon, until: new Date(start.getTime() - 10 * MINUTE), deliverUntil });
+    plans.push({ ...base, key: `${dayKey}:${majlis.slug}:now`, kind: "now", at: now, until: new Date(start.getTime() + 5 * MINUTE), deliverUntil });
   }
 
   return plans;
