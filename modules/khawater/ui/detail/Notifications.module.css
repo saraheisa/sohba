@@ -20,8 +20,10 @@
   transition: background-color 200ms ease;
 }
 
-.row:hover {
-  background: #fffaf0;
+@media (hover: hover) {
+  .row:hover {
+    background: #fffaf0;
+  }
 }
 
 .row:focus-visible {

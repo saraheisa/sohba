@@ -209,7 +209,7 @@ function DockBar() {
   const { track, playing, progress, toggle, stop } = useAudio();
   if (!track) return null;
   return (
-    <div className={styles.dock} role="region" aria-label="آية اليوم">
+    <div className={styles.dock} role="region" aria-label="آية اليوم" data-khawater="">
       <button type="button" className={styles.play} onClick={toggle} aria-label={playing ? "إيقاف" : "تشغيل"}>
         {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
       </button>

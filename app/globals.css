@@ -249,3 +249,17 @@ body::before {
 body {
   overflow-x: clip;
 }
+
+/*
+ * خواطر on touch screens: a tap answers at once. No grey flash, no waiting to see whether it
+ * was a double tap (which also zoomed the page on iPhone when tapping quickly), and a light
+ * press state on every button so a tap is felt before the next screen arrives.
+ */
+:is([data-page-shell], [data-khawater]) :is(a, button, label, select, summary, [role="button"], [role="radio"]) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:is([data-page-shell], [data-khawater]) button:not(:disabled):active {
+  opacity: 0.8;
+}

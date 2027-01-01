@@ -45,15 +45,19 @@ const SLOW_SWITCH_MS = 450;
 function track(deck: HTMLElement, step: number) {
   if (window.matchMedia("(min-width: 1024px)").matches) return; // grid on wide screens
   const middle = deck.clientWidth / 2;
-  for (const child of deck.children) {
-    const card = child as HTMLElement;
-    // Layout position (the deck is the offset parent), so the deal-in animation can't skew it.
-    const center = card.offsetLeft - deck.scrollLeft + card.offsetWidth / 2;
-    const d = Math.max(-1, Math.min(1, (center - middle) / step));
-    card.style.setProperty("--track-d", d.toFixed(3));
+  const cards = [...deck.children] as HTMLElement[];
+  // Read every position first, then write: mixing the two makes the browser lay the page out
+  // again for each card on every scroll frame.
+  const centers = cards.map((card) => card.offsetLeft - deck.scrollLeft + card.offsetWidth / 2);
+  cards.forEach((card, index) => {
+    const d = Math.max(-1, Math.min(1, (centers[index]! - middle) / step));
+    const value = d.toFixed(3);
+    // Cards far from the middle stay put once placed, so a long feed costs no more per frame.
+    if (card.dataset.tracked !== undefined && card.style.getPropertyValue("--track-d") === value) return;
+    card.style.setProperty("--track-d", value);
     card.style.setProperty("--track-far", Math.abs(d).toFixed(3));
     card.dataset.tracked = "";
-  }
+  });
 }
 const FADE_OUT_MS = 200;
 
