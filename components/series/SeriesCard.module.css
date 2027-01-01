@@ -23,10 +23,8 @@
   text-shadow: 0 2px 14px rgb(20 28 14 / 70%);
 }
 
-.lessons {
-  margin: 0;
+.latest {
   padding: 4px 14px 14px;
-  list-style: none;
 }
 
 .lesson {

@@ -19,6 +19,16 @@ const seas = {
   calm: { back: swell(0, 300, 78, 3), front: swell(-100, 400, 92, 4), light: 1, tilt: 0, y: 27 },
 } as const;
 
+export function LittleShip() {
+  return (
+    <>
+      <path d="M27 42 25 14" stroke="#8a5f38" strokeWidth="2" />
+      <path d="M12 34 42 0c6 12 6 26 2 38-10-4-21-5-32-4Z" fill="#f8ecd2" />
+      <path d="M0 41c18 5 42 5 62-2-4 14-12 18-22 18H20C10 57 4 51 0 41Z" fill="#a9743f" />
+    </>
+  );
+}
+
 /** The same ship and light in three seas, one for each state of the nafs. */
 export function Sea({ state }: { state: keyof typeof seas }) {
   const sea = seas[state];
@@ -36,9 +46,7 @@ export function Sea({ state }: { state: keyof typeof seas }) {
       <path className={styles.waterBack} d={sea.back} />
       {state === "calm" && <path d="M202 85h32M194 91h48" stroke="#ffe09a" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />}
       <g transform={`translate(66 ${sea.y}) rotate(${sea.tilt} 36 50) scale(1.2)`}>
-        <path d="M27 42 25 14" stroke="#8a5f38" strokeWidth="2" />
-        <path d="M12 34 42 0c6 12 6 26 2 38-10-4-21-5-32-4Z" fill="#f8ecd2" />
-        <path d="M0 41c18 5 42 5 62-2-4 14-12 18-22 18H20C10 57 4 51 0 41Z" fill="#a9743f" />
+        <LittleShip />
       </g>
       <path className={styles.water} d={sea.front} />
       {state === "calm" && <path d="M206 104h26" stroke="#ffe09a" strokeWidth="2.5" strokeLinecap="round" opacity="0.6" />}

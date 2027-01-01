@@ -1,3 +1,4 @@
+import { SunRays } from "@/components/series/SunRays";
 import styles from "./ShipScene.module.css";
 
 /** One seamless strip of waves: an even number of periods, drawn at double width and slid by half. */
@@ -12,10 +13,10 @@ const stars = [
   [58, 24, 1.3], [66, 13, 0.9], [72, 36, 1.2], [79, 7, 1.4], [85, 26, 1], [92, 15, 1.2], [96, 40, 0.9],
 ] as const;
 
-/** The body is the ship and the soul is its pilot, so the light at the helm is what lights the sea. */
-export function ShipScene({ className = "" }: { className?: string }) {
+/** The body is the ship and the soul is its pilot, so the light at the helm is what lights the sea. At dawn, the sun rises behind it. */
+export function ShipScene({ dawn = false }: { dawn?: boolean }) {
   return (
-    <div className={`${styles.scene} ${className}`} aria-hidden="true">
+    <div className={styles.scene} data-dawn={dawn} aria-hidden="true">
       {stars.map(([x, y, size], index) => (
         <i
           key={x}
@@ -23,6 +24,11 @@ export function ShipScene({ className = "" }: { className?: string }) {
           style={{ left: `${x}%`, top: `${y}%`, width: size * 2, height: size * 2, animationDelay: `${index * -0.7}s` }}
         />
       ))}
+      {dawn && (
+        <div className={styles.sun}>
+          <SunRays className={styles.rays} />
+        </div>
+      )}
       <svg className={`${styles.wave} ${styles.far}`} viewBox="0 0 2400 200" preserveAspectRatio="none">
         <path d={wave(12, 12)} />
       </svg>

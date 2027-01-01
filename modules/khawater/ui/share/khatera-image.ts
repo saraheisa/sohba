@@ -101,7 +101,8 @@ async function fontsReady(): Promise<void> {
   try {
     await Promise.all([
       document.fonts.load('48px "Amiri Quran"', "بِسْمِ"),
-      document.fonts.load('48px "El Messiri"', "خاطرة"),
+      document.fonts.load('48px "Zain"', "خاطرة"),
+      document.fonts.load('48px "Arabic Digits"', "١"),
       document.fonts.load('48px "Aref Ruqaa"', "خواطر"),
     ]);
   } catch {
@@ -150,7 +151,7 @@ export async function drawKhateraImage(input: KhateraImageInput, shape: ImageSha
   const ayah = fitText(ctx, input.ayah, '"Amiri Quran", "Amiri", serif', ayahBox, { max: story ? 64 : 56, min: 34, leading: 1.85 });
   const ayahH = Math.max(ayah.lines.length * ayah.lineHeight, story ? 260 : 180);
   const bodyMax = { width: cardW - pad * 2, height: height - footer - 120 - headerH - ayahH - gap - pad * 2 - nameSize * 1.8 };
-  const body = fitText(ctx, input.body, '"El Messiri", sans-serif', bodyMax, { max: story ? 46 : 40, min: 26, leading: 1.7 });
+  const body = fitText(ctx, input.body, '"Arabic Digits", "Zain", sans-serif', bodyMax, { max: story ? 46 : 40, min: 26, leading: 1.7 });
   const cardH = pad * 2 + body.lines.length * body.lineHeight + nameSize * 1.8;
   const total = headerH + ayahH + gap + cardH;
   let y = Math.max(story ? 130 : 100, (height - footer - total) / 2) + brandSize;
@@ -160,7 +161,7 @@ export async function drawKhateraImage(input: KhateraImageInput, shape: ImageSha
   ctx.font = `${brandSize}px "Aref Ruqaa", serif`;
   ctx.fillText("خواطر صُحبة", width / 2, y);
   y += story ? 70 : 58;
-  ctx.font = `600 ${labelSize}px "El Messiri", sans-serif`;
+  ctx.font = `600 ${labelSize}px "Arabic Digits", "Zain", sans-serif`;
   ctx.fillStyle = "rgba(255,255,255,0.85)";
   ctx.fillText(`✦ ${input.label} ✦`, width / 2, y);
   y += story ? 60 : 44;
@@ -179,16 +180,16 @@ export async function drawKhateraImage(input: KhateraImageInput, shape: ImageSha
   ctx.fill();
   ctx.textAlign = "right";
   ctx.fillStyle = INK;
-  ctx.font = `${body.size}px "El Messiri", sans-serif`;
+  ctx.font = `${body.size}px "Arabic Digits", "Zain", sans-serif`;
   body.lines.forEach((line, index) => ctx.fillText(line, cardX + cardW - pad, y + pad + body.lineHeight * 0.8 + index * body.lineHeight));
   ctx.fillStyle = MUTED;
-  ctx.font = `700 ${nameSize}px "El Messiri", sans-serif`;
+  ctx.font = `700 ${nameSize}px "Arabic Digits", "Zain", sans-serif`;
   ctx.fillText(`— ${input.name}`, cardX + cardW - pad, y + cardH - pad);
 
   // Footer
   ctx.textAlign = "center";
   ctx.fillStyle = "rgba(255,255,255,0.7)";
-  ctx.font = `${story ? 30 : 26}px "El Messiri", sans-serif`;
+  ctx.font = `${story ? 30 : 26}px "Arabic Digits", "Zain", sans-serif`;
   ctx.direction = "ltr";
   ctx.fillText(input.link, width / 2, height - footer / 2 + 10);
 

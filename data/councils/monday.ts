@@ -31,5 +31,10 @@ export const detail: MajlisDetail = {
       title: "اعرف من أنت: المجلس الأول",
       summaryHref: "/majlis/monday/know-yourself/1",
     },
+    {
+      date: "2026-12-28",
+      title: "اعرف من أنت: المجلس الثاني",
+      summaryHref: "/majlis/monday/know-yourself/2",
+    },
   ],
 };

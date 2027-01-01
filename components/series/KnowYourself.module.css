@@ -47,14 +47,14 @@ main.page {
 }
 
 .heading h2 {
-  color: var(--color-olive);
+  color: var(--heading, var(--color-olive));
   font-family: var(--font-heading);
   font-size: clamp(30px, 7vw, 44px);
   line-height: 1.5;
 }
 
 .heading p {
-  color: var(--color-muted);
+  color: var(--heading-note, var(--color-muted));
   font-size: 14px;
 }
 
@@ -71,7 +71,7 @@ main.page {
 }
 
 .ayah q {
-  color: var(--color-olive);
+  color: var(--ayah, var(--color-olive));
   font-family: "Amiri Quran", serif;
   font-size: 24px;
   line-height: 2.3;
@@ -79,7 +79,7 @@ main.page {
 }
 
 .ayah cite {
-  color: var(--color-muted);
+  color: var(--ayah-source, var(--color-muted));
   font-size: 14px;
   font-style: normal;
   white-space: nowrap;
@@ -126,6 +126,7 @@ main.page {
 
 .back:focus-visible,
 .end:focus-visible,
+.endQuiet:focus-visible,
 .feeders button:focus-visible,
 .chips button:focus-visible,
 .emptyJar:focus-visible {
@@ -155,7 +156,7 @@ main.page {
 
 .idea {
   padding: 34px 0 52px;
-  background: linear-gradient(var(--night), #2c3a19);
+  background: linear-gradient(var(--night), var(--night-end, #2c3a19));
   color: #fff8ea;
 }
 
@@ -811,6 +812,14 @@ main.page {
 
 .end:hover {
   background: #2f3f1b;
+}
+
+.endQuiet {
+  align-self: center;
+  padding: 8px 14px;
+  color: var(--color-olive);
+  font-weight: 700;
+  text-underline-offset: 6px;
 }
 
 @media (min-width: 760px) {
