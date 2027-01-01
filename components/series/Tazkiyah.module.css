@@ -304,8 +304,9 @@
 }
 
 .low .letter {
-  margin-top: -0.42em;
-  background: linear-gradient(#e0b48a 35%, #4a2f1f 78%);
+  /* Room for the dots: the gradient paints only inside this box. */
+  padding: 0.12em 0 0.16em;
+  background: linear-gradient(#f0cba4 25%, #94694a 90%);
   background-clip: text;
   color: transparent;
 }
