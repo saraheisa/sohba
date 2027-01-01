@@ -83,7 +83,10 @@
   display: flex;
   gap: 12px;
   margin: 0 -18px;
-  padding: 8px 27px 14px;
+  /* Side room of half a screen minus half a card, so the first and last cards can sit in the
+     middle too. A fixed 27px only fitted 390px screens; wider phones pinned them to the edge
+     and the deck jumped whenever a swipe came back to them. */
+  padding: 8px max(27px, calc(50% + 18px - min(168px, 50vw - 27px))) 14px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;

@@ -240,11 +240,13 @@
       box-shadow 500ms ease;
   }
 
-  .card:hover {
-    transform: translateY(-6px);
-    box-shadow:
-      0 2px 0 #eadfc6,
-      0 30px 60px rgb(63 84 36 / 22%);
+  @media (hover: hover) {
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow:
+        0 2px 0 #eadfc6,
+        0 30px 60px rgb(63 84 36 / 22%);
+    }
   }
 }
 

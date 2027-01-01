@@ -51,7 +51,7 @@ export function Sheet({ open, onClose, label, children, centered = false, role =
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className={styles.backdrop} onClick={onClose}>
+    <div className={styles.backdrop} onClick={onClose} data-khawater="">
       <div
         ref={panelRef}
         className={centered ? styles.center : styles.sheet}

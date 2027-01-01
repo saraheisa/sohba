@@ -32,7 +32,7 @@ export async function KhawaterHomeCard() {
   const track = daily ? trackFrom(`daily:${daily.day}`, `آية اليوم · ${rangeLabel(daily.range)}`, daily.reciter.name, daily.ayat) : null;
 
   return (
-    <section className={styles.card} aria-label="خواطر">
+    <section className={styles.card} aria-label="خواطر" data-khawater="">
       <Rosette size={220} className={styles.rosette} />
       <div className={styles.head}>
         <span className={styles.brand}>

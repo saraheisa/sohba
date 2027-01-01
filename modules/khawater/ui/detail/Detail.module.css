@@ -29,8 +29,10 @@
   text-decoration: none;
 }
 
-.ref:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .ref:hover {
+    text-decoration: underline;
+  }
 }
 
 .ayah {
@@ -359,8 +361,10 @@
     border-color 0.15s ease;
 }
 
-.stepLink:hover {
-  border-color: var(--color-olive);
+@media (hover: hover) {
+  .stepLink:hover {
+    border-color: var(--color-olive);
+  }
 }
 
 .stepLink:active {
@@ -668,8 +672,10 @@
     transition: background-color 200ms ease;
   }
 
-  .otherRow:hover {
-    background: #fff;
+  @media (hover: hover) {
+    .otherRow:hover {
+      background: #fff;
+    }
   }
 
   .otherAvatar {

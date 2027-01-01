@@ -49,8 +49,10 @@
   color: #fbf7ee;
 }
 
-.close:hover {
-  background: rgb(251 247 238 / 22%);
+@media (hover: hover) {
+  .close:hover {
+    background: rgb(251 247 238 / 22%);
+  }
 }
 
 .play:focus-visible,
