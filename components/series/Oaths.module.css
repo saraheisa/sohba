@@ -1,0 +1,205 @@
+/* Every moving value here is a variable set by Oaths.tsx while the page scrolls. */
+
+.track {
+  height: calc(var(--verses) * 68svh + 32svh);
+}
+
+.scene {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 480px;
+  overflow: hidden;
+  background: #0f1f2a;
+  color: #fff6e0;
+}
+
+.sky,
+.sky > i,
+.stars {
+  position: absolute;
+  inset: 0;
+}
+
+.sky {
+  background: linear-gradient(#0f1f2a, #16303d 40%, #2a4650 60%);
+}
+
+.dawn {
+  background: linear-gradient(#0f1f2a 0%, #3a4650 18%, #b9714c 42%, #f9cd85 58%);
+  opacity: var(--dawn);
+}
+
+.day {
+  background: linear-gradient(#3f8fa6 0%, #93c7cb 32%, #f7ecc9 58%);
+  opacity: var(--day);
+}
+
+.dusk {
+  background: linear-gradient(#0f1f2a 0%, #35304a 26%, #8d4c56 46%, #e08a5b 58%);
+  opacity: var(--dusk);
+}
+
+.stars {
+  opacity: var(--stars);
+}
+
+.stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff3d2;
+}
+
+.dome {
+  position: absolute;
+  bottom: calc((100 - var(--horizon)) * 1%);
+  left: 50%;
+  width: max(100%, 130svh);
+  height: 65svh;
+  opacity: calc(var(--dome) * 0.5);
+  transform: translateX(-50%) scale(calc(0.7 + var(--dome) * 0.3));
+  transform-origin: 50% 100%;
+}
+
+.sun,
+.moon,
+.nafs {
+  --disc: clamp(76px, 12svh, 112px);
+
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--disc);
+  height: var(--disc);
+  margin: calc(var(--disc) / -2);
+}
+
+.sun {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf0 0%, #ffedb9 50%, #ffcb6e 100%);
+  box-shadow: 0 0 70px 26px rgb(255 214 138 / 60%);
+  opacity: calc(1 - var(--nafs));
+  transform: translate(calc(var(--sun-x) * min(38vw, 440px)), calc(var(--sun-y) * 1svh));
+}
+
+.moon {
+  filter: drop-shadow(0 0 18px rgb(244 239 220 / 55%));
+  opacity: calc(1 - var(--nafs));
+  transform: translate(calc(var(--moon-x) * min(38vw, 440px)), calc(var(--moon-y) * 1svh)) scale(0.8);
+}
+
+.rays {
+  position: absolute;
+  inset: -90%;
+  width: 280%;
+  height: 280%;
+  color: #fff0c0;
+  opacity: calc(0.3 + var(--day) * 0.5);
+}
+
+.nafs {
+  opacity: var(--nafs);
+  transform: translateY(30svh) scale(calc(1 + var(--nafs) * 0.5));
+}
+
+/* The nafs: one disc, light on one side and dark on the other. --dark is the dark share. */
+.orb {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fffdf0, #ffe7a9 52%, #f6bd62);
+  box-shadow: 0 0 calc((1 - var(--dark)) * 80px) calc((1 - var(--dark)) * 24px) rgb(255 214 138 / 60%);
+}
+
+.orb::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 64% 66%, #0a151d, #1c303b 70%, #3d525a);
+  clip-path: inset(0 0 0 calc((1 - var(--dark)) * 100%));
+  content: "";
+}
+
+.ground {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#244450, #132833 16%, #0f1f2a 42%);
+  transform: translateY(calc(var(--horizon) * 1%));
+}
+
+.daySea {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#4d9099, #1d525f 14%, #123642 42%);
+  opacity: var(--day);
+}
+
+.sunPath,
+.moonPath {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 110px;
+  height: 15svh;
+  margin-left: -55px;
+  background: repeating-linear-gradient(#ffdf9b 0 2px, transparent 2px 9px);
+  mask: radial-gradient(50% 100% at 50% 0, #000, transparent);
+  opacity: calc(var(--sun-up) * 0.75 * (1 - var(--land)));
+  transform: translateX(calc(var(--sun-x) * min(38vw, 440px)));
+}
+
+.moonPath {
+  background: repeating-linear-gradient(#f4efdc 0 1.5px, transparent 1.5px 9px);
+  opacity: calc(var(--moon-up) * 0.55 * (1 - var(--land)));
+  transform: translateX(calc(var(--moon-x) * min(38vw, 440px)));
+}
+
+.ship {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(54px, 9svh, 84px);
+  opacity: calc(1 - var(--land));
+  transform: translate(-50%, -84%);
+}
+
+.land {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 60svh;
+  transform: translateY(calc((1 - var(--land)) * 62svh - 3svh));
+}
+
+/* The words stay on the dark ground, so they read the same in every light. */
+
+.verses {
+  position: absolute;
+  inset: 68% 18px 0;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.verses li {
+  grid-area: 1 / 1;
+  opacity: calc(1 - 2.6 * max(var(--at) - var(--verse), var(--verse) - var(--at)));
+  transform: translateY(calc((var(--verse) - var(--at)) * 46px));
+}
+
+.verses q {
+  font-family: "Amiri Quran", serif;
+  font-size: clamp(30px, 8.6vw, 58px);
+  line-height: 2.1;
+  quotes: none;
+}
+
+.verses p {
+  color: #f0dcae;
+  font-size: clamp(17px, 4.4vw, 21px);
+  font-weight: 700;
+}

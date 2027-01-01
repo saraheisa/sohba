@@ -5,8 +5,8 @@ import { SiteMove } from "@/components/SiteMove";
 import { LoadingGate } from "@/components/LoadingGate";
 import { RamadanBanner } from "@/components/RamadanBanner";
 import "@fontsource/aref-ruqaa/arabic-700.css";
-import "@fontsource/el-messiri/arabic-400.css";
-import "@fontsource/el-messiri/arabic-700.css";
+import "@fontsource/zain/arabic-400.css";
+import "@fontsource/zain/arabic-700.css";
 import "./globals.css";
 import "./view-transitions.css";
 

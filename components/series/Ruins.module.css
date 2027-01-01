@@ -1,0 +1,75 @@
+.ruins {
+  position: relative;
+  height: clamp(190px, 26.7vw, 520px);
+  margin-top: 30px;
+}
+
+.ruins svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.front {
+  transform-origin: 50% 100%;
+  transition: transform 1.15s cubic-bezier(0.7, 0, 0.9, 0.5);
+}
+
+.ruins[data-level="true"] .front {
+  transform: scaleY(0);
+}
+
+.line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: #c98a5c;
+}
+
+.dust {
+  position: absolute;
+  inset: 20% -10% -10%;
+  background: radial-gradient(50% 60% at 50% 100%, rgb(222 170 124 / 75%), transparent);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ruins[data-level="true"] {
+    animation: quake 1.5s linear;
+  }
+
+  .ruins[data-level="true"] .dust {
+    animation: dust 3.4s ease-out 700ms both;
+  }
+}
+
+@keyframes quake {
+  0%,
+  100% {
+    transform: none;
+  }
+  15%,
+  45%,
+  75% {
+    transform: translate(3px, 1px);
+  }
+  30%,
+  60%,
+  90% {
+    transform: translate(-3px, -1px);
+  }
+}
+
+@keyframes dust {
+  0% {
+    opacity: 0;
+    transform: scale(0.8, 0.3);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15, 1.2);
+  }
+}

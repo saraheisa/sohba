@@ -14,5 +14,11 @@ export const knowYourself: Series = {
       summary: "الجسد والروح، وغذاء كلّ منهما",
       href: "/majlis/monday/know-yourself/1",
     },
+    {
+      date: "2026-12-28",
+      title: "المجلس الثاني",
+      summary: "تزكية النفس في ضوء سورة الشمس",
+      href: "/majlis/monday/know-yourself/2",
+    },
   ],
 };

@@ -1,0 +1,149 @@
+.stage {
+  position: relative;
+  height: clamp(620px, 100svh, 820px);
+  overflow: hidden;
+  background: linear-gradient(#0f1f2a, #1d3743 30%, #5b5652 50%);
+  color: #fff6e0;
+  text-align: center;
+}
+
+.morning {
+  position: absolute;
+  inset: 0 0 50%;
+  background:
+    radial-gradient(circle at 50% calc(50% - var(--up) * 2%), #fff6d4, transparent 62%),
+    linear-gradient(#f2b866, #fbe3ac);
+  opacity: var(--up);
+}
+
+.soil {
+  position: absolute;
+  inset: 50% 0 0;
+  background:
+    radial-gradient(140% 26px at 50% 0, #7b5437 99%, transparent),
+    linear-gradient(#6b462d, #4a2f1f 34%, #2a1b13 70%, #1d130e);
+}
+
+.depth {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 62%, rgb(13 8 5 / 40%), #0d0805 75%);
+  opacity: calc(var(--down) * 0.85);
+}
+
+.way {
+  position: absolute;
+  inset-inline: 18px;
+}
+
+/* Turns dark quickly as the morning comes: a slow change passes through an unreadable grey. */
+.risen {
+  top: 5%;
+  color: color-mix(in srgb, #2c2008 clamp(0%, (var(--up) - 0.45) * 1000%, 100%), #fff6e0);
+}
+
+.buried {
+  bottom: 4%;
+}
+
+.way q {
+  font-family: "Amiri Quran", serif;
+  font-size: clamp(27px, 7.2vw, 46px);
+  line-height: 2.1;
+  quotes: none;
+}
+
+.way p {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.rail {
+  position: absolute;
+  inset: 29% 0;
+  width: 2px;
+  margin: 0 auto;
+}
+
+.rail::before {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(rgb(255 246 224 / 55%) 0 3px, transparent 3px 12px);
+  /* Only the two ends, so it never crosses the words in the middle. */
+  mask: linear-gradient(#000 20%, transparent 20% 74%, #000 74%);
+  content: "";
+}
+
+.handle {
+  position: absolute;
+  top: calc((1 - var(--height)) * 50%);
+  left: 50%;
+  display: grid;
+  width: 104px;
+  height: 104px;
+  margin: -52px;
+  place-items: center;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.handle:focus-visible {
+  outline: 3px solid #ffd98a;
+  outline-offset: 2px;
+}
+
+.orb {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fffdf0, #ffe7a9 52%, #f6bd62);
+  box-shadow: 0 0 calc(18px + var(--up) * 90px) calc(4px + var(--up) * 42px) rgb(255 226 160 / calc(0.7 - var(--down) * 0.7));
+  transform: scale(calc(1 + var(--up) * 0.45 - var(--down) * 0.5));
+}
+
+.orb::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 64% 66%, #0a0705, #2a1c14 66%, #94704f);
+  clip-path: inset(0 0 0 calc((1 - var(--dark)) * 100%));
+  content: "";
+}
+
+.stage .verdict {
+  position: absolute;
+  top: calc(50% + 62px);
+  inset-inline: 18px;
+  font-size: 17px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Out of the light's way: above the ground when it is buried. */
+.stage[data-touched="true"] .verdict {
+  top: calc(50% + 26px - var(--down) * 110px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-touched="false"] .orb {
+    animation: hover 3.4s ease-in-out infinite;
+  }
+}
+
+@keyframes hover {
+  0%,
+  100% {
+    translate: 0 -9px;
+  }
+  50% {
+    translate: 0 9px;
+  }
+}

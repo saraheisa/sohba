@@ -64,7 +64,63 @@
   translate: -50% -50%;
 }
 
+/* Dawn: the same sea in the minute the sun comes up. */
+
+.scene[data-dawn="true"] {
+  background: linear-gradient(#0d1a25 0%, #1b323e 30%, #6a5350 52%, #d98a50 68%, #f8cd83 79%, #0f1f2a 90%);
+}
+
+.scene[data-dawn="true"] .far {
+  fill: #a8694a;
+}
+
+.scene[data-dawn="true"] .mid {
+  fill: #2f4650;
+}
+
+.scene[data-dawn="true"] .near {
+  fill: #0f1f2a;
+}
+
+.scene[data-dawn="true"] .star {
+  opacity: 0.55;
+}
+
+.sun {
+  position: absolute;
+  bottom: 13%;
+  left: 50%;
+  width: min(50vw, 30svh, 320px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe9 0%, #ffeab4 45%, #ffcf7a 72%, #f9ae5b 100%);
+  box-shadow: 0 0 90px 40px rgb(255 205 125 / 55%);
+  translate: -50% 0;
+}
+
+.rays {
+  position: absolute;
+  inset: -85%;
+  width: 270%;
+  height: 270%;
+  color: #ffe3a0;
+  opacity: 0.5;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .sun {
+    animation: rise 4.2s cubic-bezier(0.16, 0.8, 0.3, 1) both;
+  }
+
+  .rays {
+    animation: turn 160s linear infinite;
+  }
+
+  /* Wait for the loading cover to lift, so the sunrise is seen. */
+  :global(html[data-loading="true"]) .sun {
+    animation-play-state: paused;
+  }
+
   .star {
     animation: twinkle 4.6s ease-in-out infinite;
   }
@@ -115,5 +171,18 @@
 @keyframes breathe {
   50% {
     opacity: 0.72;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0.4;
+    transform: translateY(85%);
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
   }
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import "@fontsource/amiri-quran/arabic-400.css";
 import { CompactHeader } from "@/components/CompactHeader";
 import { Jar } from "@/components/series/Jar";
@@ -9,6 +8,7 @@ import { Scale } from "@/components/series/Scale";
 import { Sea } from "@/components/series/Sea";
 import { SeriesDate } from "@/components/series/SeriesDate";
 import { ShipScene } from "@/components/series/ShipScene";
+import { Ayah, Heading } from "@/components/series/Text";
 import { knowYourself } from "@/data/series/know-yourself";
 
 const path = "/majlis/monday/know-yourself/1";
@@ -23,23 +23,6 @@ export const metadata: Metadata = {
   alternates: { canonical: path },
   openGraph: { title, description, url: path },
 };
-
-function Ayah({ children, source }: { children: ReactNode; source: string }) {
-  return (
-    <span className={styles.ayah}>
-      <q>{children}</q> <cite>{source}</cite>
-    </span>
-  );
-}
-
-function Heading({ id, pages, children }: { id: string; pages?: string; children: ReactNode }) {
-  return (
-    <header className={styles.heading}>
-      <h2 id={id}>{children}</h2>
-      {pages && <p>{pages}</p>}
-    </header>
-  );
-}
 
 const comparison = [
   ["الأصل", "من تراب", "نفخة من الله، نُسبت إليه تشريفًا"],
@@ -271,7 +254,10 @@ export default function LessonOne() {
               </p>
             </li>
           </ol>
-          <Link className={styles.end} href="/majlis/monday" transitionTypes={["nav-back"]}>
+          <Link className={styles.end} href="/majlis/monday/know-yourself/2" transitionTypes={["nav-forward"]}>
+            المجلس الثاني: تزكية النفس
+          </Link>
+          <Link className={styles.endQuiet} href="/majlis/monday" transitionTypes={["nav-back"]}>
             الرجوع لمجلس الاثنين
           </Link>
         </div>
